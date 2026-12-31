@@ -1,79 +1,40 @@
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { calcWeek, weekForDate, calcTermWeek, dateForRow } from '../lib/week.js'
+import { TERMS_2027, calcWeek, weekForDate, calcTermWeek, dateForRow, isHoliday, localDateStr } from '../lib/week.js'
 
-function localMs(y, m, d, hh = 0, mm = 0, ss = 0) {
-  return new Date(y, m - 1, d, hh, mm, ss).getTime()
+for (const { term, start, end } of TERMS_2027) {
+  test(`T${term} resets to odd and alternates through Week 10`, () => {
+    const date = new Date(start + 'T00:00')
+    for (let week = 1; week <= 10; week++) {
+      const parity = week % 2 ? 'odd' : 'even'
+      assert.equal(weekForDate(date), parity)
+      assert.deepEqual(calcTermWeek(date), { term, week })
+      date.setDate(date.getDate() + 7)
+    }
+    assert.equal(calcWeek(new Date(end + 'T12:00')), 'even')
+    assert.equal(calcTermWeek(date), null)
+  })
 }
 
-function ymd(date) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
-
-// Term 1 W1 = EVEN starting Monday 2026-01-05.
-// T3 W1 = ODD starting Monday 2026-06-29.
-// Sat 15 Aug 2026 is T3 W7 ODD; Sun 16 Aug should already be T3 W8 EVEN.
-
-test('Saturday stays on the week that just ran', () => {
-  assert.equal(calcWeek(localMs(2026, 8, 15, 23, 59, 59)), 'odd')
+test('Saturday stays in Week 1, Sunday previews Monday of Week 2', () => {
+  const saturday = new Date(2027, 0, 9, 23, 59, 59)
+  const sunday = new Date(2027, 0, 10)
+  assert.equal(calcWeek(saturday), 'odd')
+  assert.equal(calcWeek(sunday), 'even')
+  assert.deepEqual(calcTermWeek(sunday), { term: 1, week: 2 })
+  assert.equal(localDateStr(dateForRow('odd', 0, saturday)), '2027-01-04')
+  assert.equal(localDateStr(dateForRow('even', 0, sunday)), '2027-01-11')
+  assert.equal(localDateStr(dateForRow('even', 4, sunday)), '2027-01-15')
+  assert.equal(localDateStr(dateForRow('odd', 0, sunday)), '2027-01-18')
+  assert.equal(calcWeek(new Date(2027, 0, 3)), 'odd')
 })
 
-test('Sunday 00:00 flips to the next week', () => {
-  assert.equal(calcWeek(localMs(2026, 8, 16, 0, 0, 0)), 'even')
-})
-
-test('Monday after that Sunday stays on the new week', () => {
-  assert.equal(calcWeek(localMs(2026, 8, 17, 0, 0, 0)), 'even')
-})
-
-test('weekday inside an odd week stays odd', () => {
-  assert.equal(calcWeek(localMs(2026, 8, 14, 12, 0, 0)), 'odd')
-})
-
-test('term-start Monday is even', () => {
-  assert.equal(calcWeek(localMs(2026, 1, 5, 0, 0, 0)), 'even')
-})
-
-test('Sunday before term-start Monday already shows week 1 parity', () => {
-  assert.equal(calcWeek(localMs(2026, 1, 4, 0, 0, 0)), 'even')
-})
-
-test('Saturday of week 1 is still even; Sunday starts week 2 odd', () => {
-  assert.equal(calcWeek(localMs(2026, 1, 10, 12, 0, 0)), 'even')
-  assert.equal(calcWeek(localMs(2026, 1, 11, 0, 0, 0)), 'odd')
-})
-
-test('weekForDate on Sunday matches calcWeek', () => {
-  const sunday = new Date(2026, 7, 16, 9, 0, 0)
-  assert.equal(weekForDate(sunday), 'even')
-})
-
-test('calcTermWeek flips from T3 W7 on Saturday to T3 W8 on Sunday', () => {
-  assert.deepEqual(calcTermWeek(localMs(2026, 8, 15, 23, 59, 59)), { term: 3, week: 7 })
-  assert.deepEqual(calcTermWeek(localMs(2026, 8, 16, 0, 0, 0)), { term: 3, week: 8 })
-  assert.deepEqual(calcTermWeek(localMs(2026, 8, 17, 8, 0, 0)), { term: 3, week: 8 })
-})
-
-test('dateForRow on Sunday uses the coming Monday', () => {
-  const sunday = new Date(2026, 7, 16)
-  assert.equal(ymd(dateForRow('even', 0, sunday)), '2026-08-17')
-  assert.equal(ymd(dateForRow('even', 4, sunday)), '2026-08-21')
-  assert.equal(ymd(dateForRow('odd', 0, sunday)), '2026-08-24')
-})
-
-test('dateForRow on Saturday still uses this week Monday', () => {
-  const saturday = new Date(2026, 7, 15)
-  assert.equal(ymd(dateForRow('odd', 0, saturday)), '2026-08-10')
-  assert.equal(ymd(dateForRow('even', 0, saturday)), '2026-08-17')
-})
-
-test('script.js uses the same Sunday-start week formulas', () => {
-  const src = readFileSync(new URL('../script.js', import.meta.url), 'utf8')
-  assert.match(src, /Math\.floor\(\(days \+ 1\) \/ 7\)/)
-  assert.match(src, /localStartOfDay\(TERMS_2026\[i\]\.start\) - 86_400_000/)
-  assert.match(src, /if \(dow === 0\) monday\.setDate\(today\.getDate\(\) \+ 1\)/)
+test('secondary school closures, including days in lieu, exclude primary-only Children’s Day', () => {
+  for (const day of ['01-01','02-08','02-09','03-10','03-13','03-21','03-26','05-03','05-17',
+    '05-20','06-10','07-05','08-09','08-10','09-03','09-12','10-28','11-20','12-27']) {
+    assert.ok(isHoliday(new Date(`2027-${day}T12:00`)), day)
+  }
+  for (const day of ['01-04','02-10','03-22','06-28','09-13','10-08','11-19']) {
+    assert.equal(isHoliday(new Date(`2027-${day}T12:00`)), null, day)
+  }
 })

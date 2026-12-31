@@ -1,7 +1,7 @@
 {
   "name": "timetable-mcp",
   "version": "1.0.0",
-  "description": "MCP server for the S2-05 timetable admin API",
+  "description": "MCP server for the S3-03 timetable admin API",
   "type": "module",
   "bin": {
     "timetable-mcp": "./server.js"

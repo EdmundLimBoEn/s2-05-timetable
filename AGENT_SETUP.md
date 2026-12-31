@@ -9,27 +9,27 @@ This file is a guided template. Fill in **Part 1** with your class details, then
 ### Class info
 
 ```
-Class name:      [e.g. S2-05]
+Class name:      [e.g. S3-03]
 School:          [e.g. School of Science and Technology, Singapore]
-Academic year:   [e.g. 2026]
-School day:      [e.g. 08:00 – 15:00]   ← use "08:00 – 17:00" if you need extended hours
+Academic year:   [e.g. 2027]
+School day:      [e.g. 07:40 – 15:00]   ← use "07:40 – 17:40" if you need extended hours
 ```
 
 ### Term calendar
 
 ```
-Term 1 Week 1 Monday date:  [e.g. 2026-01-05]
+Term 1 Week 1 Monday date:  [e.g. 2027-01-04]
 Term 1 Week 1 parity:       [odd / even]
 
 Term dates (start Monday → end Friday):
-  Term 1:  [e.g. 2026-01-05] → [e.g. 2026-03-13]
-  Term 2:  [e.g. 2026-03-23] → [e.g. 2026-05-29]
-  Term 3:  [e.g. 2026-06-29] → [e.g. 2026-09-04]
-  Term 4:  [e.g. 2026-09-14] → [e.g. 2026-11-20]
+  Term 1:  [e.g. 2027-01-04] → [e.g. 2027-03-12]
+  Term 2:  [e.g. 2027-03-22] → [e.g. 2027-05-28]
+  Term 3:  [e.g. 2027-06-28] → [e.g. 2027-09-03]
+  Term 4:  [e.g. 2027-09-13] → [e.g. 2027-11-19]
 
 School holidays (label, start date, end date):
-  [e.g. TERM BREAK, 2026-03-16, 2026-03-20]
-  [e.g. MID-YR HOLS, 2026-06-01, 2026-06-26]
+  [e.g. TERM BREAK, 2027-03-13, 2027-03-21]
+  [e.g. MID-YR HOLS, 2027-05-29, 2027-06-27]
   [...]
 ```
 
@@ -57,11 +57,11 @@ empty     Free / no class            (blank)        (transparent)
 
 ### Timetable
 
-Each slot = 20 minutes. Each day row **must total 30 slots** (10 hours from 08:00 to 18:00 — unused time at the end should be `empty`).
+Each slot = 20 minutes. Each day row **must total 30 slots** (10 hours from 07:40 to 17:40 — unused time at the end should be `empty`).
 
 Use this format: `[key] × [number of slots]`
 
-Example: `empty×3, math×2, sci×3, brk×2, el×3, empty×17`
+Example: `empty×3, math×2, sci×3, brk×2, el×3, empty×15`
 
 #### ODD WEEK
 
@@ -88,8 +88,8 @@ Friday:    [subject×slots, ...]
 ```
 Label                    Date (YYYY-MM-DD)
 -----------------------  -----------------
-[e.g. T1 CA · Math]     [e.g. 2026-03-05]
-[e.g. T1 CA · English]  [e.g. 2026-03-07]
+[e.g. T1 CA · Math]     [e.g. 2027-03-05]
+[e.g. T1 CA · English]  [e.g. 2027-03-07]
 ```
 
 ---
@@ -106,11 +106,11 @@ Label                    Date (YYYY-MM-DD)
 
 ### Step 2 — Update the term calendar
 
-In `script.js`:
+In `lib/week.js`:
 
 - Set `TERM_START` to `{ date: '<Term 1 Week 1 Monday>', week: '<parity>' }`.
-- Update `TERMS_2026` with the four term start dates from Part 1.
-- Update `SCHOOL_HOLIDAYS_2026` with the holiday ranges from Part 1. Use the format `{ label: '...', start: 'YYYY-MM-DD', end: 'YYYY-MM-DD' }`.
+- Update `TERMS_2027` with the four term start and end dates from Part 1.
+- Update `SCHOOL_HOLIDAYS_2027` with the holiday ranges from Part 1. Use the format `{ label: '...', start: 'YYYY-MM-DD', end: 'YYYY-MM-DD' }`.
 
 ### Step 3 — Update subjects and colours
 
@@ -127,20 +127,17 @@ For each subject in Part 1 that is new or has a different colour:
 
 Parse the timetable rows from Part 1. For each entry like `math×3`, produce `{ label: DEFAULT_LABELS['math'], span: 3, style: 'math' }`.
 
-- Update `TIMETABLE` in `script.js` (the hardcoded fallback used when offline / before first API response).
-- Update `SEED.timetable` in `api/_lib/seed.js` (the server-side fallback used on first deploy before the admin has saved anything).
+Edit `timetable` in `schedules/2027-s3-03-term1.json`. The server reads this file as its seed. Include `teacher` for staff and venue details and `topOnly: true` for top-half-only blocks.
 
-Validate: every day row must total exactly 30 spans. Raise an error if any row doesn't.
+Validate that each row totals exactly 30 spans.
 
 ### Step 5 — Update exam seed data
 
-Replace `SEED.exams` in `api/_lib/seed.js` with the exams from Part 1.
+Replace `exams` in the same JSON file with the exams from Part 1.
 
-### Step 6 — Extended hours (if applicable)
+### Step 6 — Extended hours and offline fallback
 
-If the school day in Part 1 ends at 17:00:
-- Set `extendedHours: true` in `SEED` (`api/_lib/seed.js`).
-- The public site will automatically display columns up to 17:00.
+Set `extendedHours` to true for the full grid ending at 17:40 or false to display through 15:00. Run `node scripts/sync-fallback.js` to update the offline copy of the schedule and calendar in `script.js`, then run `npm test`.
 
 ### Step 7 — Service worker cache version
 

@@ -1,6 +1,6 @@
 # timetable-mcp
 
-MCP server that wraps the S2-05 timetable admin API. Gives AI agents (Claude Desktop, Claude Code, etc.) full admin parity — they can read and write the timetable, exams, announcements, overrides, and custom subjects.
+MCP server that wraps the S3-03 timetable admin API. Gives AI agents (Claude Desktop, Claude Code, etc.) full admin parity — they can read and write the timetable, exams, announcements, overrides, and custom subjects.
 
 ---
 

@@ -1,4 +1,4 @@
-# Agent guide — S2-05 timetable API
+# Agent guide — S3-03 timetable API
 
 This guide is for admins who want to hand a screenshot or pasted text to an AI agent (Claude, ChatGPT, Claude Code, etc.) and have it update the timetable automatically — without opening the admin panel.
 
@@ -168,13 +168,13 @@ The `updatedBy` field in the saved data will be `agent:<name>` so you can tell a
 Paste this at the start of your conversation (after attaching the MCP server or pasting the curl docs):
 
 ```text
-You are helping me update the S2-05 school timetable.
+You are helping me update the S3-03 school timetable.
 
 Data model:
 - The timetable has two weeks: "odd" and "even". Each week has 5 days (Mon–Fri).
-- Each day is an array of block objects: { label: string, span: number, style: string }.
-- `span` is the number of 20-minute slots the block occupies. Every day must total exactly 30 spans (08:00–14:00).
-- `style` maps to a subject key: built-ins are el, math, sci, hum, mt, sw, cce, hsl, hbl, cm, admt, ict, brk, empty, holiday. Custom subjects are also valid.
+- Each day is an array of block objects: { label: string, span: number, style: string, teacher?: string, topOnly?: boolean }.
+- `span` is the number of 20-minute slots the block occupies. Every day must total exactly 30 spans (07:40–17:40).
+- `style` maps to a subject key: built-ins are el, math, sci, hum, mt, sw, cce, hsl, hbl, cm, admt, ict, brk, empty, holiday. Custom subjects are also valid. Preserve both groups in split labels and retain teacher and topOnly metadata when editing blocks.
 
 Rules:
 1. Always call get_timetable first to read the current state before any mutation.

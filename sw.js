@@ -1,4 +1,4 @@
-const CACHE    = 'tt-v13-security'
+const CACHE    = 'tt-v14-s303'
 const PRECACHE = ['./', './index.html', './script.js', './style.css', './icon.svg', './favicon.svg', './manifest.json']
 
 self.addEventListener('install', e => {
@@ -16,7 +16,8 @@ self.addEventListener('activate', e => {
 })
 
 self.addEventListener('fetch', e => {
-  const pathname = new URL(e.request.url).pathname
+  const { origin, pathname } = new URL(e.request.url)
+  if (origin !== self.location.origin) return
 
   // /api/data — network-first, fall back to cache for offline
   if (pathname === '/api/data') {
