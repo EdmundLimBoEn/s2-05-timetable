@@ -1,6 +1,6 @@
 # CLAUDE.md — timetable/
 
-S2-05 SST Singapore school timetable, Term 2 2026.
+S3-03 SST Singapore school timetable, Term 1 2027.
 
 **Stack:** vanilla HTML + CSS + JS (public site) + Node.js Express server (API). No build step.
 **To preview locally:** `open index.html` (static only; API calls will fail without env vars)
@@ -84,8 +84,8 @@ Admin panel (/admin/index.html + admin/admin.js)
 ## Data model
 
 ### Time grid
-- `TIMES` — 21 slots, 08:00–14:40, each 20 min wide (`N_COLS = 21`)
-- `END_MIN` — 15:00; every day row must total exactly **30 spans**
+- `ALL_MINS` starts at 07:40. Full view has 30 slots of 20 minutes and short view shows the first 22.
+- `END_MIN` is 17:40 or 15:00. Every stored day must total exactly **30 spans**.
 - `DAY_LABELS` — Mon…Fri, index 0–4 (maps to `getDay()` 1–5)
 
 ### `TIMETABLE`
@@ -114,7 +114,7 @@ Admin panel: ANNCS tab — add/delete announcements, then SAVE. Saved instantly 
 Public site: shown in the bottom panel (ANNOUNCEMENTS pane). New unseen announcements trigger a top-right toast (auto-dismiss 6 s, or ✕ to close). Seen state stored in `localStorage['anncs-seen']`.
 
 ### `ABBREV`
-Short labels shown inside cells. `BUILTIN_ABBREV` is a frozen constant in `script.js`. On each data refresh, `installCustomStyles()` rebuilds the mutable `ABBREV` from that baseline plus any `customSubjects` entries — so deleted customs never linger.
+Short labels for narrow single-slot cells. `BUILTIN_ABBREV` is a frozen constant in `script.js`. On each data refresh, `installCustomStyles()` rebuilds the mutable `ABBREV` from that baseline plus any `customSubjects` entries — so deleted customs never linger.
 
 ### `CUSTOM_SUBJECTS`
 Array of user-defined subject types stored in `timetable-data.json`:
@@ -190,33 +190,9 @@ Layout mode persisted in `localStorage['bottom-layout']` (default: `split`).
 
 ## Term calendar & auto week detection
 
-```js
-const TERM_START = { date: '2026-01-05', week: 'even' }
-```
+Term 1 Week 1 starts Monday 4 January 2027 and is odd. Each term restarts at Week 1. Sunday previews the coming Monday. See [MOE’s 2027 calendar](https://www.moe.gov.sg/news/press-releases/20260714-school-terms-and-holidays-for-2027).
 
-- Jan 5 = first Monday of Term 1 Week 1 = EVEN
-- Weeks alternate continuously across all terms and holidays (counter never resets)
-- The school week flips at **00:00 Sunday**: Saturday still shows the week that just ran; Sunday already shows the coming week (so students opening the site on Sunday see Monday's timetable)
-- `calcWeek()` counts days from `TERM_START` and uses `Math.floor((days + 1) / 7)` so Sunday is the first day of the next week. Shared implementation: `lib/week.js`
-
-**2026 term dates (SST Singapore):**
-
-| Term | Start (Mon) | End (Fri) |
-|------|------------|-----------|
-| T1 W1–W10 | 5 Jan | 13 Mar |
-| T2 W1–W10 | 23 Mar | 29 May |
-| T3 W1–W10 | 29 Jun | 4 Sep |
-| T4 W1–W10 | 14 Sep | 20 Nov |
-
-School holidays: 16–20 Mar, 1–26 Jun, 7–11 Sep, 23 Nov onwards.
-
-**Odd/even per term (verified):**
-- T1: W1=EVEN, W2=ODD, alternates
-- T2: W1=ODD, W2=EVEN … W7=ODD (current as of May 2026) … W10=EVEN
-- T3: W1=ODD, W2=EVEN, alternates
-- T4: W1=EVEN, W2=ODD, alternates
-
-When a new school year starts, update `TERM_START` to the new Term 1 Week 1 Monday.
+Edit `lib/week.js` and `schedules/2027-s3-03-term1.json`, then run `node scripts/sync-fallback.js` to regenerate the browser fallback. The API seed reads the same JSON directly.
 
 ---
 

@@ -1,6 +1,9 @@
 import { webkit } from 'playwright'
 
 const BASE  = process.env.E2E_BASE_URL  || 'https://testing.timetable.edmundlim.systems'
+const contextOptions = {
+  ignoreHTTPSErrors: new URL(BASE).hostname === 'localhost' && process.env.E2E_LOCAL_TLS === '1',
+}
 const ADMIN = `${BASE}/admin`
 const CREDS = {
   username: process.env.E2E_USERNAME,
@@ -49,19 +52,51 @@ const browser = await webkit.launch({ headless: true })
 // ─── PUBLIC SITE ───────────────────────────────────────────────
 console.log('\n══ PUBLIC SITE ══')
 {
-  const ctx = await browser.newContext()
+  const ctx = await browser.newContext({ ...contextOptions, timezoneId: 'Asia/Singapore' })
   const page = await ctx.newPage()
+  await page.clock.setFixedTime(new Date('2027-01-19T07:45:00+08:00'))
   await page.goto(BASE, { waitUntil: 'domcontentloaded' })
   await page.waitForTimeout(2000)
 
   await safe('T1: Page title visible', async () => {
     const title = await page.locator('h1.title').innerText()
-    log('T1: Page title visible', title.includes('S2-05'), `"${title}"`)
+    log('T1: Page title visible', title.includes('S3-03') && await page.title() === 'S3-03 · Term 1 2027', `"${title}"`)
   })
 
   await safe('T2: Timetable rows render', async () => {
     const rows = await page.locator('table tr').count()
     log('T2: Timetable rows render', rows >= 5, `${rows} rows`)
+  })
+
+  await safe('T2b: Both grids cover 07:40–17:40', async () => {
+    const grids = await page.locator('.tt-table').evaluateAll(tables => tables.map(table => {
+      const times = table.querySelectorAll('.th-time')
+      const rows = Array.from(table.tBodies[0].rows)
+      return times.length === 30 && times[0].textContent === '07:4008:00' &&
+        times[29].textContent === '17:2017:40' && rows.length === 5 &&
+        rows.every(row => Array.from(row.cells).slice(1).reduce((sum, cell) => sum + cell.colSpan, 0) === 30)
+    }))
+    log('T2b: Both grids cover 07:40–17:40', grids.length === 2 && grids.every(Boolean))
+  })
+
+  await safe('T2c: Tuesday starts at 07:40', async () => {
+    const now = await page.locator('#nowSubj').textContent()
+    const next = await page.locator('#nextTime').innerText()
+    log('T2c: Tuesday starts at 07:40', now === 'Morning Assem' && next === '08:00', `${now}, next at ${next}`)
+  })
+
+  await safe('T2d: Week 1 exceptions and Week 3 HBL', async () => {
+    const checks = []
+    for (const [date, label] of [['04', 'Back to School'], ['05', 'Back to School'], ['07', 'COMP / DESIGN'], ['21', 'HBL']]) {
+      await page.clock.setFixedTime(new Date(`2027-01-${date}T09:15:00+08:00`))
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      const cell = page.locator('#tblodd .today-row .now')
+      await cell.waitFor({ state: 'visible', timeout: 3000 })
+      checks.push((await cell.getAttribute('data-label')).startsWith(label))
+      if (date === '04' || date === '05') checks.push(await page.locator('#nowBar').isHidden())
+      else checks.push(await page.locator('#nowSubj').textContent() === label)
+    }
+    log('T2d: Week 1 exceptions and Week 3 HBL', checks.every(Boolean))
   })
 
   await safe('T3: ODD/EVEN week toggle', async () => {
@@ -179,7 +214,7 @@ console.log('\n══ PUBLIC SITE ══')
 // ─── ADMIN PANEL ───────────────────────────────────────────────
 console.log('\n══ ADMIN PANEL ══')
 {
-  const ctx = await browser.newContext()
+  const ctx = await browser.newContext(contextOptions)
   const page = await ctx.newPage()
   await page.goto(ADMIN, { waitUntil: 'domcontentloaded' })
   await page.waitForTimeout(1000)
@@ -254,7 +289,7 @@ console.log('\n══ ADMIN PANEL ══')
     await page.locator('#addAnncBtn').click()
     await page.waitForTimeout(2500)
 
-    const pubCtx = await browser.newContext()
+    const pubCtx = await browser.newContext(contextOptions)
     const pubPage = await pubCtx.newPage()
     let xssExecuted = false
     pubPage.on('dialog', async dlg => { xssExecuted = true; await dlg.dismiss() })
@@ -295,7 +330,7 @@ console.log('\n══ ADMIN PANEL ══')
     await page.locator('.admin-tab[data-tab="events"]').click()
     await page.waitForTimeout(600)
     await page.locator('#eventLabel').fill("'; DROP TABLE events; --")
-    await page.locator('#eventDate').fill('2026-06-01')
+    await page.locator('#eventDate').fill('2027-06-01')
     await page.locator('#addEventBtn').click()
     await page.waitForTimeout(1500)
     await page.locator('#saveEventsBtn').click()
@@ -308,7 +343,7 @@ console.log('\n══ ADMIN PANEL ══')
     await page.locator('.admin-tab[data-tab="events"]').click()
     await page.waitForTimeout(400)
     await page.locator('#eventLabel').fill('Auto-remove test event')
-    await page.locator('#eventDate').fill('2026-12-31')
+    await page.locator('#eventDate').fill('2027-12-31')
     await page.locator('#eventTime').fill('09:30')
     await page.locator('#eventEndTime').fill('11:30')
     await page.locator('#eventAutoRemove').selectOption('custom')
@@ -369,7 +404,7 @@ console.log('\n══ ADMIN PANEL ══')
   await safe('T24: Override label XSS — admin panel innerHTML escaping', async () => {
     await page.evaluate(() => document.querySelector('.admin-tab[data-tab="overrides"]').click())
     await page.waitForTimeout(400)
-    await page.locator('#ovrDate').fill('2026-07-04')
+    await page.locator('#ovrDate').fill('2027-07-04')
     await page.locator('#ovrType').selectOption('holiday')
     await page.locator('#ovrLabel').fill("<script>alert('ovr')</script>")
     let alertFiredInAdmin = false
@@ -406,7 +441,7 @@ console.log('\n══ ADMIN PANEL ══')
 // ─── CLEANUP ───────────────────────────────────────────────────
 console.log('\n══ CLEANUP ══')
 {
-  const ctx = await browser.newContext()
+  const ctx = await browser.newContext(contextOptions)
   const page = await ctx.newPage()
   await login(page)
 
@@ -427,9 +462,10 @@ console.log('\n══ CLEANUP ══')
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           timetable: data.timetable,
+          customSubjects: data.customSubjects,
           exams: (data.exams || []).filter(e => !testExamLabels.includes(e.label)),
           announcements: (data.announcements || []).filter(a => !testAnncTitles.includes(a.title)),
-          overrides: (data.overrides || []).filter(o => o.date !== '2026-07-04'),
+          overrides: (data.overrides || []).filter(o => o.date !== '2027-07-04'),
           extendedHours: data.extendedHours || false
         })
       })

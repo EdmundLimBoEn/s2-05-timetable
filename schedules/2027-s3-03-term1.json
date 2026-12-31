@@ -1,0 +1,171 @@
+{
+  "timetable": {
+    "odd": [
+      [
+        {"label": "—", "span": 3, "style": "empty"},
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "INT MATH", "span": 4, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "HCL / CL", "span": 3, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Robin Pang · DESIGN — Lisa Ieo"},
+        {"label": "CCE / Assembly", "span": 3, "style": "cce", "teacher": "Ivan Tan"},
+        {"label": "—", "span": 8, "style": "empty"}
+      ],
+      [
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "INT MATH", "span": 4, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "S&W", "span": 3, "style": "sw", "teacher": "Alvin Tan @ SynField"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "CH(GE) / CH(HE)", "span": 2, "style": "combined", "teacher": "CH(GE) — Yamin / Genevieve Zhang · CH(HE) — Leon Choo"},
+        {"label": "SS", "span": 3, "style": "ss", "teacher": "Nurus"},
+        {"label": "EL", "span": 2, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "HCL / CL", "span": 3, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Jovita Tang · DESIGN — Lisa Ieo"},
+        {"label": "—", "span": 2, "style": "empty"}
+      ],
+      [
+        {"label": "FT time", "span": 1, "style": "ft"},
+        {"label": "ELEC / ENV CHEM", "span": 3, "style": "elecenv", "teacher": "ELEC — Karen Teo @ RAE Lab · ENV CHEM — Merlene Paik"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "S&W", "span": 3, "style": "sw", "teacher": "Alvin Tan @ SynField"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "EL", "span": 4, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "CCE / Assembly", "span": 3, "style": "cce", "teacher": "Ivan Tan"},
+        {"label": "—", "span": 11, "style": "empty"}
+      ],
+      [
+        {"label": "—", "span": 4, "style": "empty"},
+        {"label": "HBL", "span": 15, "style": "hbl"},
+        {"label": "—", "span": 11, "style": "empty"}
+      ],
+      [
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "ELEC / ENV CHEM", "span": 6, "style": "elecenv", "teacher": "ELEC — Karen Teo · ENV CHEM — Merlene Paik"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "HCL", "span": 2, "style": "hcl", "teacher": "Yap YY", "topOnly": true},
+        {"label": "—", "span": 13, "style": "empty"}
+      ]
+    ],
+    "even": [
+      [
+        {"label": "—", "span": 3, "style": "empty"},
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Jovita Tang · DESIGN — Lisa Ieo"},
+        {"label": "HCL / CL", "span": 4, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "CCE / Assembly", "span": 3, "style": "cce", "teacher": "Ivan Tan"},
+        {"label": "—", "span": 8, "style": "empty"}
+      ],
+      [
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "HCL / CL", "span": 3, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "INT MATH", "span": 4, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "CH(GE) / CH(HE)", "span": 2, "style": "combined", "teacher": "CH(GE) — Yamin / Genevieve Zhang · CH(HE) — Leon Choo"},
+        {"label": "SS", "span": 2, "style": "ss", "teacher": "Nurus"},
+        {"label": "EL", "span": 3, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Jovita Tang · DESIGN — Lisa Ieo"},
+        {"label": "S&W", "span": 3, "style": "sw", "teacher": "Alvin Tan @ SynField"},
+        {"label": "—", "span": 2, "style": "empty"}
+      ],
+      [
+        {"label": "Wellness/FT Time", "span": 3, "style": "wellness", "teacher": "Ivan Tan"},
+        {"label": "SS", "span": 2, "style": "ss", "teacher": "Nurus"},
+        {"label": "INT MATH", "span": 4, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "HCL / CL", "span": 2, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "EL", "span": 3, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "CCE / Assembly", "span": 3, "style": "cce", "teacher": "Ivan Tan"},
+        {"label": "—", "span": 11, "style": "empty"}
+      ],
+      [
+        {"label": "—", "span": 3, "style": "empty"},
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Robin Pang · DESIGN — Lisa Ieo"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "ELEC / ENV CHEM", "span": 6, "style": "elecenv", "teacher": "ELEC — Karen Teo · ENV CHEM — Merlene Paik"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "EL", "span": 3, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "iPT PHY", "span": 1, "style": "iptphy", "topOnly": true},
+        {"label": "—", "span": 3, "style": "empty"}
+      ],
+      [
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "CH(GE) / CH(HE)", "span": 3, "style": "combined", "teacher": "CH(GE) — Yamin / Genevieve Zhang · CH(HE) — Leon Choo"},
+        {"label": "S&W", "span": 3, "style": "sw", "teacher": "Alvin Tan @ SynField"},
+        {"label": "ELEC / DESIGN", "span": 3, "style": "elecdesign", "teacher": "ELEC — Karen Teo @ RAE Lab · DESIGN — Lisa Ieo"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "HCL", "span": 2, "style": "hcl", "teacher": "Yap YY", "topOnly": true},
+        {"label": "—", "span": 13, "style": "empty"}
+      ]
+    ]
+  },
+  "exams": [],
+  "announcements": [
+    {"id": "s303-2027-t1-week1", "category": "general", "title": "Back to School · 4–5 January", "body": "Monday 4 January and Tuesday 5 January follow the Back to School programme. Report at 08:40 at ISH on Monday. Thursday 7 January follows the Even Thursday timetable. HBL starts on odd Thursdays in Week 3."},
+    {"id": "s303-2027-t1-notes", "category": "general", "title": "Tuesday snack break and Even Friday self-study", "body": "S3 snack break is on Tuesdays from 13:00 to 13:20. Follow your form teacher’s advice if food is unsuitable during the lesson.\nEven Friday, 10:00–11:00 (ELEC / DESIGN)\nStudents taking Computing report to InfoHub for self-study."}
+  ],
+  "overrides": [
+    {
+      "date": "2027-01-04",
+      "type": "custom",
+      "label": "Back to School programme · Report at 08:40 at ISH",
+      "blocks": [
+        {"label": "—", "style": "empty", "span": 30}
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "type": "custom",
+      "label": "Back to School programme",
+      "blocks": [
+        {"label": "—", "style": "empty", "span": 30}
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "type": "custom",
+      "label": "Even Thursday timetable",
+      "blocks": [
+        {"label": "—", "span": 3, "style": "empty"},
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Robin Pang · DESIGN — Lisa Ieo"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "ELEC / ENV CHEM", "span": 6, "style": "elecenv", "teacher": "ELEC — Karen Teo · ENV CHEM — Merlene Paik"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "EL", "span": 3, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "iPT PHY", "span": 1, "style": "iptphy", "topOnly": true},
+        {"label": "—", "span": 3, "style": "empty"}
+      ]
+    }
+  ],
+  "extendedHours": true,
+  "customSubjects": [
+    {"key": "assembly", "label": "Morning Assem", "abbrev": "Assem", "color": "#b0bec5", "bgOpacity": 0.11, "textColor": "#b0bec5"},
+    {"key": "ft", "label": "FT time", "abbrev": "FT", "color": "#f48fb1", "bgOpacity": 0.11, "textColor": "#f48fb1"},
+    {"key": "wellness", "label": "Wellness/FT Time", "abbrev": "FT", "color": "#f48fb1", "bgOpacity": 0.11, "textColor": "#f48fb1"},
+    {"key": "phybio", "label": "PHY / BIO", "abbrev": "PHY/BIO", "color": "#81c784", "bgOpacity": 0.11, "textColor": "#81c784"},
+    {"key": "hclcl", "label": "HCL / CL", "abbrev": "HCL/CL", "color": "#fff176", "bgOpacity": 0.11, "textColor": "#fff176"},
+    {"key": "compdesign", "label": "COMP / DESIGN", "abbrev": "COMP/DES", "color": "#80deea", "bgOpacity": 0.11, "textColor": "#80deea"},
+    {"key": "combined", "label": "CH(GE) / CH(HE)", "abbrev": "GE/HE", "color": "#ce93d8", "bgOpacity": 0.11, "textColor": "#ce93d8"},
+    {"key": "elecenv", "label": "ELEC / ENV CHEM", "abbrev": "ELEC/ENV", "color": "#ff8fab", "bgOpacity": 0.11, "textColor": "#ff8fab"},
+    {"key": "elecdesign", "label": "ELEC / DESIGN", "abbrev": "ELEC/DES", "color": "#ff8fab", "bgOpacity": 0.11, "textColor": "#ff8fab"},
+    {"key": "ss", "label": "SS", "abbrev": "SS", "color": "#ce93d8", "bgOpacity": 0.11, "textColor": "#ce93d8"},
+    {"key": "hcl", "label": "HCL", "abbrev": "HCL", "color": "#fff176", "bgOpacity": 0.11, "textColor": "#fff176"},
+    {"key": "iptphy", "label": "iPT PHY", "abbrev": "iPT PHY", "color": "#81c784", "bgOpacity": 0.11, "textColor": "#81c784"}
+  ]
+}

@@ -23,14 +23,16 @@ const BUILT_IN_STYLES = new Set([
 // ── Shared schemas ────────────────────────────────────────────────────────────
 
 const blockSchema = z.object({
-  label: z.string().describe('Full subject name shown in the now-bar'),
+  teacher: z.string().optional(),
+  topOnly: z.boolean().optional(),
+  label: z.string().min(1).describe('Full subject name shown in the now-bar'),
   span:  z.number().int().positive().describe('Number of 20-min slots (all 5 days must each total 30)'),
   style: z.string().describe('CSS/subject key, e.g. "el", "math", or a custom subject key'),
 })
 
 const daySchema = z.array(blockSchema).refine(
   blocks => blocks.reduce((sum, b) => sum + b.span, 0) === 30,
-  { message: 'Each day must have blocks whose spans sum to exactly 30 (08:00–14:00, 30 × 20 min)' }
+  { message: 'Each day must have blocks whose spans sum to exactly 30 (07:40–17:40, 30 × 20 min)' }
 )
 
 // ── Server factory ─────────────────────────────────────────────────────────────
@@ -169,11 +171,11 @@ function buildServer(token) {
   // ── set_week ──────────────────────────────────────────────────────────────
   server.tool(
     'set_week',
-    'Replace all 5 days of one timetable week (odd or even). Each day is an array of block objects; all 5 days must each have blocks whose spans sum to exactly 30 (each span = 20 minutes; 30 spans = 08:00–14:00). The other week, exams, announcements, overrides, and custom subjects are left untouched.',
+    'Replace all 5 days of one timetable week (odd or even). Each day is an array of block objects; all 5 days must each have blocks whose spans sum to exactly 30 (each span = 20 minutes; 30 spans = 07:40–17:40). The other week, exams, announcements, overrides, and custom subjects are left untouched.',
     {
       week:          z.enum(['odd', 'even']).describe('"odd" or "even" week'),
       days:          z.array(daySchema).min(5).max(5).describe('Array of exactly 5 days [Mon, Tue, Wed, Thu, Fri]; each day is an array of block objects whose spans must sum to 30'),
-      extendedHours: z.boolean().optional().describe('If true, extend the time grid to 15:00 (30 cols instead of 21). Omit to leave unchanged.'),
+      extendedHours: z.boolean().optional().describe('True shows 07:40–17:40 (30 slots), false shows 07:40–15:00 (22 slots). Omit to leave unchanged.'),
     },
     async ({ week, days, extendedHours }) => {
       try {
@@ -197,7 +199,7 @@ function buildServer(token) {
       title:     z.string().min(1).max(100).describe('Announcement title (required, ≤100 chars)'),
       body:      z.string().max(5000).optional().describe('Optional body text (≤5000 chars)'),
       category:  z.enum(['general', 'homework', 'exam', 'event']).describe('Category'),
-      eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Optional ISO date for exam/event/homework categories, e.g. "2026-06-10"'),
+      eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Optional ISO date for exam/event/homework categories, e.g. "2027-02-10"'),
     },
     async ({ title, body, category, eventDate }) => {
       try {
@@ -240,7 +242,7 @@ function buildServer(token) {
     'Add an exam or event to the events list. The server assigns an id.',
     {
       label:   z.string().min(1).describe('Event label, e.g. "Math Common Test"'),
-      date:    z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('ISO date, e.g. "2026-06-10"'),
+      date:    z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('ISO date, e.g. "2027-02-10"'),
       time:    z.string().nullable().optional().describe('Optional start time, e.g. "09:00"'),
       endTime: z.string().nullable().optional().describe('Optional end time, e.g. "11:00"'),
       type:    z.enum(['exam', 'test', 'event', 'holiday', 'other']).optional().describe('Event type (default "exam")'),
@@ -294,10 +296,10 @@ function buildServer(token) {
     'add_override',
     'Add a day override for a specific date. Use type "holiday" to mark a day off (no blocks needed), or type "custom" to supply a custom block schedule for that day. Only one override per date is allowed.',
     {
-      date:   z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('ISO date to override, e.g. "2026-06-10"'),
+      date:   z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('ISO date to override, e.g. "2027-02-10"'),
       type:   z.enum(['holiday', 'custom']).describe('"holiday" marks the day off; "custom" requires a blocks array'),
       label:  z.string().min(1).describe('Label for the override, e.g. "Youth Day" or "Modified Schedule"'),
-      blocks: z.array(blockSchema).optional().describe('Required when type is "custom". Spans must sum to 30.'),
+      blocks: daySchema.optional().describe('Required when type is "custom". Spans must sum to 30.'),
     },
     async ({ date, type, label, blocks }) => {
       try {
@@ -326,7 +328,7 @@ function buildServer(token) {
     'delete_override',
     'Remove a day override by its date.',
     {
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('ISO date of the override to remove, e.g. "2026-06-10"'),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('ISO date of the override to remove, e.g. "2027-02-10"'),
     },
     async ({ date }) => {
       try {
@@ -347,8 +349,8 @@ function buildServer(token) {
     'Advanced: POST a full payload directly to /api/save. Prefer set_week or add_custom_subject instead. Use this only when you need to update multiple sections atomically. Always call get_timetable first and spread its result into your payload to avoid losing existing data.',
     {
       timetable:      z.object({
-        odd:  z.array(daySchema),
-        even: z.array(daySchema),
+        odd:  z.array(daySchema).length(5),
+        even: z.array(daySchema).length(5),
       }).describe('Full timetable with odd and even weeks, each with 5 days; each day\'s spans must sum to 30'),
       exams:          z.array(z.object({
         id:        z.string().optional(),
@@ -376,7 +378,7 @@ function buildServer(token) {
         bgOpacity: z.number(),
         textColor: z.string(),
       })).describe('Custom subject definitions'),
-      extendedHours:  z.boolean().optional().describe('Extend time grid to 15:00'),
+      extendedHours:  z.boolean().optional().describe('Show all 30 slots from 07:40 to 17:40'),
     },
     async (payload) => {
       try {

@@ -1,28 +1,276 @@
-// S2-05 · Term 2 2026
+// S3-03 · Term 1 2027
 
 // ── Constants ──────────────────────────────────────────────────
 
-// Full possible grid: 08:00 → 17:00 (27 × 20-min slots)
-const ALL_TIMES_FULL = [
-  '08:00','08:20','08:40','09:00','09:20','09:40',
-  '10:00','10:20','10:40','11:00','11:20','11:40',
-  '12:00','12:20','12:40','13:00','13:20','13:40',
-  '14:00','14:20','14:40',
-  '15:00','15:20','15:40','16:00','16:20','16:40'
+// Regenerate with node scripts/sync-fallback.js after editing the calendar or seed.
+// BEGIN generated fallback
+// https://www.moe.gov.sg/news/press-releases/20260714-school-terms-and-holidays-for-2027
+const TERM_START = { date: '2027-01-04', week: 'odd' }
+
+const TERMS_2027 = [
+  { term: 1, start: TERM_START.date, end: '2027-03-12' },
+  { term: 2, start: '2027-03-22', end: '2027-05-28' },
+  { term: 3, start: '2027-06-28', end: '2027-09-03' },
+  { term: 4, start: '2027-09-13', end: '2027-11-19' },
 ]
 
-// N_COLS=21 → ends 15:00; N_COLS=27 → ends 17:00
-let N_COLS   = 21
-let TIMES    = ALL_TIMES_FULL.slice(0, N_COLS)
-let ALL_MINS = TIMES.map(t => { const [h,m]=t.split(':').map(Number); return h*60+m })
-let END_MIN  = ALL_MINS[ALL_MINS.length - 1] + 20
+const SCHOOL_HOLIDAYS_2027 = [
+  { label: 'TERM BREAK', start: '2027-03-13', end: '2027-03-21' },
+  { label: 'MID-YR HOLS', start: '2027-05-29', end: '2027-06-27' },
+  { label: 'SEPT BREAK', start: '2027-09-04', end: '2027-09-12' },
+  { label: 'YEAR-END HOLS', start: '2027-11-20', end: '2027-12-31' },
+]
 
-function setExtendedHours(extended) {
-  N_COLS   = extended ? 27 : 21
-  TIMES    = ALL_TIMES_FULL.slice(0, N_COLS)
-  ALL_MINS = TIMES.map(t => { const [h,m]=t.split(':').map(Number); return h*60+m })
-  END_MIN  = ALL_MINS[ALL_MINS.length - 1] + 20
+const closures = [
+  ['New Year’s Day', '01-01'],
+  ['Chinese New Year', '02-06', '02-09'],
+  ['Hari Raya Puasa', '03-10'],
+  ['Good Friday', '03-26'],
+  ['Labour Day', '05-01'],
+  ['Labour Day (in lieu)', '05-03'],
+  ['Hari Raya Haji', '05-17'],
+  ['Vesak Day', '05-20'],
+  ['Youth Day', '07-04', '07-05'],
+  ['National Day', '08-09'],
+  ['Day after National Day', '08-10'],
+  ['Teachers’ Day', '09-03'],
+  ['Deepavali', '10-28'],
+  ['Christmas Day', '12-25'],
+  ['Christmas (in lieu)', '12-27'],
+].map(([label, start, end = start]) => ({ label, start: '2027-' + start, end: '2027-' + end }))
+
+function localDateStr(date) {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
 }
+
+function localStartOfDay(iso) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d).getTime()
+}
+
+function isHoliday(date) {
+  const d = localDateStr(date)
+  return [...closures, ...SCHOOL_HOLIDAYS_2027].find(h => d >= h.start && d <= h.end) || null
+}
+
+// Use calendar days so the Sunday rollover also works in browsers with DST.
+function weekIndex(date, start) {
+  const days = (Date.parse(date) - Date.parse(start)) / 86_400_000
+  return Math.floor((days + 1) / 7)
+}
+
+function calcTermWeek(now = Date.now(), terms = TERMS_2027) {
+  const date = localDateStr(new Date(now))
+  for (const { term, start, end } of terms) {
+    const week = weekIndex(date, start) + 1
+    if (week >= 1 && week <= (end ? weekIndex(end, start) + 1 : 10)) return { term, week }
+  }
+  return null
+}
+
+function calcWeek(now = Date.now(), termStart = TERM_START) {
+  const term = termStart === TERM_START && calcTermWeek(now)
+  const index = term ? term.week - 1 : weekIndex(localDateStr(new Date(now)), termStart.date)
+  return (index % 2 === 0) === (termStart.week === 'odd') ? 'odd' : 'even'
+}
+
+function weekForDate(d, termStart = TERM_START) {
+  return calcWeek(d.getTime(), termStart)
+}
+
+function dateForRow(wk, di, today = new Date()) {
+  const monday = new Date(today)
+  monday.setHours(0, 0, 0, 0)
+  monday.setDate(monday.getDate() + 1 - monday.getDay())
+  if (weekForDate(monday) !== wk) monday.setDate(monday.getDate() + 7)
+  monday.setDate(monday.getDate() + di)
+  return monday
+}
+
+const FALLBACK = {
+  "timetable": {
+    "odd": [
+      [
+        {"label": "—", "span": 3, "style": "empty"},
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "INT MATH", "span": 4, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "HCL / CL", "span": 3, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Robin Pang · DESIGN — Lisa Ieo"},
+        {"label": "CCE / Assembly", "span": 3, "style": "cce", "teacher": "Ivan Tan"},
+        {"label": "—", "span": 8, "style": "empty"}
+      ],
+      [
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "INT MATH", "span": 4, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "S&W", "span": 3, "style": "sw", "teacher": "Alvin Tan @ SynField"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "CH(GE) / CH(HE)", "span": 2, "style": "combined", "teacher": "CH(GE) — Yamin / Genevieve Zhang · CH(HE) — Leon Choo"},
+        {"label": "SS", "span": 3, "style": "ss", "teacher": "Nurus"},
+        {"label": "EL", "span": 2, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "HCL / CL", "span": 3, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Jovita Tang · DESIGN — Lisa Ieo"},
+        {"label": "—", "span": 2, "style": "empty"}
+      ],
+      [
+        {"label": "FT time", "span": 1, "style": "ft"},
+        {"label": "ELEC / ENV CHEM", "span": 3, "style": "elecenv", "teacher": "ELEC — Karen Teo @ RAE Lab · ENV CHEM — Merlene Paik"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "S&W", "span": 3, "style": "sw", "teacher": "Alvin Tan @ SynField"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "EL", "span": 4, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "CCE / Assembly", "span": 3, "style": "cce", "teacher": "Ivan Tan"},
+        {"label": "—", "span": 11, "style": "empty"}
+      ],
+      [
+        {"label": "—", "span": 4, "style": "empty"},
+        {"label": "HBL", "span": 15, "style": "hbl"},
+        {"label": "—", "span": 11, "style": "empty"}
+      ],
+      [
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "ELEC / ENV CHEM", "span": 6, "style": "elecenv", "teacher": "ELEC — Karen Teo · ENV CHEM — Merlene Paik"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "HCL", "span": 2, "style": "hcl", "teacher": "Yap YY", "topOnly": true},
+        {"label": "—", "span": 13, "style": "empty"}
+      ]
+    ],
+    "even": [
+      [
+        {"label": "—", "span": 3, "style": "empty"},
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Jovita Tang · DESIGN — Lisa Ieo"},
+        {"label": "HCL / CL", "span": 4, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "CCE / Assembly", "span": 3, "style": "cce", "teacher": "Ivan Tan"},
+        {"label": "—", "span": 8, "style": "empty"}
+      ],
+      [
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "HCL / CL", "span": 3, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "INT MATH", "span": 4, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "CH(GE) / CH(HE)", "span": 2, "style": "combined", "teacher": "CH(GE) — Yamin / Genevieve Zhang · CH(HE) — Leon Choo"},
+        {"label": "SS", "span": 2, "style": "ss", "teacher": "Nurus"},
+        {"label": "EL", "span": 3, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Jovita Tang · DESIGN — Lisa Ieo"},
+        {"label": "S&W", "span": 3, "style": "sw", "teacher": "Alvin Tan @ SynField"},
+        {"label": "—", "span": 2, "style": "empty"}
+      ],
+      [
+        {"label": "Wellness/FT Time", "span": 3, "style": "wellness", "teacher": "Ivan Tan"},
+        {"label": "SS", "span": 2, "style": "ss", "teacher": "Nurus"},
+        {"label": "INT MATH", "span": 4, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "HCL / CL", "span": 2, "style": "hclcl", "teacher": "HCL — Yap YY · CL — Liew SQ / Shi Xu / Ang ML"},
+        {"label": "EL", "span": 3, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "CCE / Assembly", "span": 3, "style": "cce", "teacher": "Ivan Tan"},
+        {"label": "—", "span": 11, "style": "empty"}
+      ],
+      [
+        {"label": "—", "span": 3, "style": "empty"},
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Robin Pang · DESIGN — Lisa Ieo"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "ELEC / ENV CHEM", "span": 6, "style": "elecenv", "teacher": "ELEC — Karen Teo · ENV CHEM — Merlene Paik"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "EL", "span": 3, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "iPT PHY", "span": 1, "style": "iptphy", "topOnly": true},
+        {"label": "—", "span": 3, "style": "empty"}
+      ],
+      [
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "CH(GE) / CH(HE)", "span": 3, "style": "combined", "teacher": "CH(GE) — Yamin / Genevieve Zhang · CH(HE) — Leon Choo"},
+        {"label": "S&W", "span": 3, "style": "sw", "teacher": "Alvin Tan @ SynField"},
+        {"label": "ELEC / DESIGN", "span": 3, "style": "elecdesign", "teacher": "ELEC — Karen Teo @ RAE Lab · DESIGN — Lisa Ieo"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "HCL", "span": 2, "style": "hcl", "teacher": "Yap YY", "topOnly": true},
+        {"label": "—", "span": 13, "style": "empty"}
+      ]
+    ]
+  },
+  "exams": [],
+  "announcements": [
+    {"id": "s303-2027-t1-week1", "category": "general", "title": "Back to School · 4–5 January", "body": "Monday 4 January and Tuesday 5 January follow the Back to School programme. Report at 08:40 at ISH on Monday. Thursday 7 January follows the Even Thursday timetable. HBL starts on odd Thursdays in Week 3."},
+    {"id": "s303-2027-t1-notes", "category": "general", "title": "Tuesday snack break and Even Friday self-study", "body": "S3 snack break is on Tuesdays from 13:00 to 13:20. Follow your form teacher’s advice if food is unsuitable during the lesson.\nEven Friday, 10:00–11:00 (ELEC / DESIGN)\nStudents taking Computing report to InfoHub for self-study."}
+  ],
+  "overrides": [
+    {
+      "date": "2027-01-04",
+      "type": "custom",
+      "label": "Back to School programme · Report at 08:40 at ISH",
+      "blocks": [
+        {"label": "—", "style": "empty", "span": 30}
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "type": "custom",
+      "label": "Back to School programme",
+      "blocks": [
+        {"label": "—", "style": "empty", "span": 30}
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "type": "custom",
+      "label": "Even Thursday timetable",
+      "blocks": [
+        {"label": "—", "span": 3, "style": "empty"},
+        {"label": "Morning Assem", "span": 1, "style": "assembly"},
+        {"label": "COMP / DESIGN", "span": 3, "style": "compdesign", "teacher": "COMP — Robin Pang · DESIGN — Lisa Ieo"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "PHY / BIO", "span": 3, "style": "phybio", "teacher": "PHY — Lim MY / Mao Chamnap / Thomas Wan / Tan HT · BIO — Leong WF"},
+        {"label": "ELEC / ENV CHEM", "span": 6, "style": "elecenv", "teacher": "ELEC — Karen Teo · ENV CHEM — Merlene Paik"},
+        {"label": "BREAK", "span": 2, "style": "brk"},
+        {"label": "EL", "span": 3, "style": "el", "teacher": "Caleb Chandra Pillay"},
+        {"label": "INT MATH", "span": 3, "style": "math", "teacher": "Ivan Tan"},
+        {"label": "iPT PHY", "span": 1, "style": "iptphy", "topOnly": true},
+        {"label": "—", "span": 3, "style": "empty"}
+      ]
+    }
+  ],
+  "extendedHours": true,
+  "customSubjects": [
+    {"key": "assembly", "label": "Morning Assem", "abbrev": "Assem", "color": "#b0bec5", "bgOpacity": 0.11, "textColor": "#b0bec5"},
+    {"key": "ft", "label": "FT time", "abbrev": "FT", "color": "#f48fb1", "bgOpacity": 0.11, "textColor": "#f48fb1"},
+    {"key": "wellness", "label": "Wellness/FT Time", "abbrev": "FT", "color": "#f48fb1", "bgOpacity": 0.11, "textColor": "#f48fb1"},
+    {"key": "phybio", "label": "PHY / BIO", "abbrev": "PHY/BIO", "color": "#81c784", "bgOpacity": 0.11, "textColor": "#81c784"},
+    {"key": "hclcl", "label": "HCL / CL", "abbrev": "HCL/CL", "color": "#fff176", "bgOpacity": 0.11, "textColor": "#fff176"},
+    {"key": "compdesign", "label": "COMP / DESIGN", "abbrev": "COMP/DES", "color": "#80deea", "bgOpacity": 0.11, "textColor": "#80deea"},
+    {"key": "combined", "label": "CH(GE) / CH(HE)", "abbrev": "GE/HE", "color": "#ce93d8", "bgOpacity": 0.11, "textColor": "#ce93d8"},
+    {"key": "elecenv", "label": "ELEC / ENV CHEM", "abbrev": "ELEC/ENV", "color": "#ff8fab", "bgOpacity": 0.11, "textColor": "#ff8fab"},
+    {"key": "elecdesign", "label": "ELEC / DESIGN", "abbrev": "ELEC/DES", "color": "#ff8fab", "bgOpacity": 0.11, "textColor": "#ff8fab"},
+    {"key": "ss", "label": "SS", "abbrev": "SS", "color": "#ce93d8", "bgOpacity": 0.11, "textColor": "#ce93d8"},
+    {"key": "hcl", "label": "HCL", "abbrev": "HCL", "color": "#fff176", "bgOpacity": 0.11, "textColor": "#fff176"},
+    {"key": "iptphy", "label": "iPT PHY", "abbrev": "iPT PHY", "color": "#81c784", "bgOpacity": 0.11, "textColor": "#81c784"}
+  ]
+}
+// END generated fallback
+
+const START_MIN = 7 * 60 + 40
+let N_COLS, ALL_MINS, END_MIN
+function setExtendedHours(extended) {
+  N_COLS = extended ? 30 : 22
+  ALL_MINS = Array.from({ length: N_COLS }, (_, i) => START_MIN + i * 20)
+  END_MIN = START_MIN + N_COLS * 20
+}
+setExtendedHours(FALLBACK.extendedHours)
 
 const POLL_MS = 30_000
 const TICK_MS = 60_000
@@ -67,7 +315,7 @@ function installCustomStyles(customs) {
       ? [parseInt(s.textColor.slice(1,3),16), parseInt(s.textColor.slice(3,5),16), parseInt(s.textColor.slice(5,7),16)]
       : [255, 255, 255]
     css += `:root{--c-${s.key}:${s.color}}`
-    css += `.cell.${s.key}{background:rgba(${r},${g},${b},${s.bgOpacity ?? 0.18})}`
+    css += `.cell.${s.key}{border-left-color:${s.color};background:rgba(${r},${g},${b},${s.bgOpacity ?? 0.18})}`
     css += `.cell.${s.key} .subj{color:rgb(${tr},${tg},${tb})}`
   }
 
@@ -80,52 +328,24 @@ function installCustomStyles(customs) {
   styleEl.textContent = css
 }
 
-// First Monday of Term 1 2026 (Week 1). Odd/even alternates continuously across all terms.
-const TERM_START = { date: '2026-01-05', week: 'even' }
-
-const TERMS_2026 = [
-  { term: 1, start: '2026-01-05' },
-  { term: 2, start: '2026-03-23' },
-  { term: 3, start: '2026-06-29' },
-  { term: 4, start: '2026-09-14' },
-]
-
-const SCHOOL_HOLIDAYS_2026 = [
-  { label: 'TERM BREAK',    start: '2026-03-16', end: '2026-03-20' },
-  { label: 'MID-YR HOLS',  start: '2026-06-01', end: '2026-06-26' },
-  { label: 'SEPT BREAK',   start: '2026-09-07', end: '2026-09-11' },
-  { label: 'YEAR-END HOLS',start: '2026-11-23', end: '2026-12-31' },
-]
-
-function localDateStr(date) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
-function localStartOfDay(iso) {
-  const [y, m, d] = iso.split('-').map(Number)
-  return new Date(y, m - 1, d).getTime()
-}
-
-function isHoliday(date) {
-  const d = localDateStr(date)
-  return SCHOOL_HOLIDAYS_2026.find(h => d >= h.start && d <= h.end) || null
+function holidayForDate(date) {
+  const override = OVERRIDES.find(o => o.date === localDateStr(date))
+  if (!override) return isHoliday(date)
+  return override.type === 'holiday' ? { label: override.label, end: override.date } : null
 }
 
 function getNextSchoolDay(from = new Date()) {
   const d = new Date(from)
-  for (let i = 0; i < 14; i++) {
+  while (localDateStr(d) < TERMS_2027.at(-1).end) {
     d.setDate(d.getDate() + 1)
-    if (d.getDay() >= 1 && d.getDay() <= 5 && !isHoliday(d)) return d
+    if (d.getDay() >= 1 && d.getDay() <= 5 && calcTermWeek(d) && !holidayForDate(d)) return d
   }
   return null
 }
 
 function calcDaysToBreak() {
   const today = localDateStr(new Date())
-  const next  = SCHOOL_HOLIDAYS_2026
+  const next  = SCHOOL_HOLIDAYS_2027
     .filter(h => h.start > today)
     .sort((a, b) => a.start.localeCompare(b.start))[0]
   if (!next) return null
@@ -170,115 +390,8 @@ const THEME_LABELS = {
   'c-ict':  'ICT',
 }
 
-let TIMETABLE = {
-  odd: [
-    // Mon: 3 blank, 2 ADMT, 3 S&W, 2 break, 2 math, 3 science, 3 english, 3 CCE
-    [
-      { label:'—',               span:3,  style:'empty' },
-      { label:'ADMT',            span:2,  style:'admt'  },
-      { label:'S&W',             span:3,  style:'sw'    },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'MATH',            span:2,  style:'math'  },
-      { label:'SCI',             span:3,  style:'sci'   },
-      { label:'EL',              span:3,  style:'el'    },
-      { label:'CCE / Assembly',  span:3,  style:'cce'   },
-      { label:'—',               span:9,  style:'empty' }
-    ],
-    // Tue: 2 english, 3 chinese, 2 break, 3 ADMT, 3 humanities, 3 math
-    [
-      { label:'EL',              span:2,  style:'el'    },
-      { label:'Chinese',         span:3,  style:'mt'    },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'ADMT',            span:3,  style:'admt'  },
-      { label:'Humanities',      span:3,  style:'hum'   },
-      { label:'MATH',            span:3,  style:'math'  },
-      { label:'—',               span:14, style:'empty' }
-    ],
-    // Wed: 1 blank, 2 english, 2 humanities, 3 chinese, 2 break, 2 math, 3 science, 3 CCE
-    [
-      { label:'—',               span:1,  style:'empty' },
-      { label:'EL',              span:2,  style:'el'    },
-      { label:'Humanities',      span:2,  style:'hum'   },
-      { label:'Chinese',         span:3,  style:'mt'    },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'MATH',            span:2,  style:'math'  },
-      { label:'SCI',             span:3,  style:'sci'   },
-      { label:'CCE / Assembly',  span:3,  style:'cce'   },
-      { label:'—',               span:12, style:'empty' }
-    ],
-    // Thu: HBL full day
-    [
-      { label:'HBL',             span:30, style:'hbl'   }
-    ],
-    // Fri: 3 S&W, 4 science, 2 break, 2 chinese, 3 ICT
-    [
-      { label:'S&W',             span:3,  style:'sw'    },
-      { label:'SCI',             span:4,  style:'sci'   },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'Chinese',         span:2,  style:'mt'    },
-      { label:'ICT',             span:3,  style:'ict'   },
-      { label:'—',               span:16, style:'empty' }
-    ]
-  ],
-  even: [
-    // Mon: 3 blank, 3 english, 2 science, 2 break, 2 chinese, 3 S&W, 3 ADMT, 3 CCE
-    [
-      { label:'—',               span:3,  style:'empty' },
-      { label:'EL',              span:3,  style:'el'    },
-      { label:'SCI',             span:2,  style:'sci'   },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'Chinese',         span:2,  style:'mt'    },
-      { label:'S&W',             span:3,  style:'sw'    },
-      { label:'ADMT',            span:3,  style:'admt'  },
-      { label:'CCE / Assembly',  span:3,  style:'cce'   },
-      { label:'—',               span:9,  style:'empty' }
-    ],
-    // Tue: 2 science, 3 math, 2 break, 3 humanities, 3 english, 3 chinese
-    [
-      { label:'SCI',             span:2,  style:'sci'   },
-      { label:'MATH',            span:3,  style:'math'  },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'Humanities',      span:3,  style:'hum'   },
-      { label:'EL',              span:3,  style:'el'    },
-      { label:'Chinese',         span:3,  style:'mt'    },
-      { label:'—',               span:14, style:'empty' }
-    ],
-    // Wed: 1 blank, 3 chinese, 2 math, 2 ADMT, 2 break, 3 science, 3 english, 3 CCE
-    [
-      { label:'—',               span:1,  style:'empty' },
-      { label:'Chinese',         span:3,  style:'mt'    },
-      { label:'MATH',            span:2,  style:'math'  },
-      { label:'ADMT',            span:2,  style:'admt'  },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'SCI',             span:3,  style:'sci'   },
-      { label:'EL',              span:3,  style:'el'    },
-      { label:'CCE / Assembly',  span:3,  style:'cce'   },
-      { label:'—',               span:11, style:'empty' }
-    ],
-    // Thu: 3 blank, 3 S&W, 2 ADMT, 2 ICT, 2 break, 3 math, 3 english, 3 humanities
-    [
-      { label:'—',               span:3,  style:'empty' },
-      { label:'S&W',             span:3,  style:'sw'    },
-      { label:'ADMT',            span:2,  style:'admt'  },
-      { label:'ICT',             span:2,  style:'ict'   },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'MATH',            span:3,  style:'math'  },
-      { label:'EL',              span:3,  style:'el'    },
-      { label:'Humanities',      span:3,  style:'hum'   },
-      { label:'—',               span:9,  style:'empty' }
-    ],
-    // Fri: 3 chinese, 2 ICT, 2 humanities, 2 break, 3 science, 2 math
-    [
-      { label:'Chinese',         span:3,  style:'mt'    },
-      { label:'ICT',             span:2,  style:'ict'   },
-      { label:'Humanities',      span:2,  style:'hum'   },
-      { label:'BREAK',           span:2,  style:'brk'   },
-      { label:'SCI',             span:3,  style:'sci'   },
-      { label:'MATH',            span:2,  style:'math'  },
-      { label:'—',               span:16, style:'empty' }
-    ]
-  ]
-}
+let TIMETABLE = FALLBACK.timetable
+installCustomStyles(FALLBACK.customSubjects)
 
 // ── State ──────────────────────────────────────────────────────
 let week         = 'odd'
@@ -322,14 +435,7 @@ let currentNoteKey        = null
 let deferredInstallPrompt = null
 let touchStartX = null, touchStartY = null, touchStartScrollLeft = null
 
-// Hardcoded event list — fallback defaults; live data comes from /api/data
-let EXAMS = [
-  { id: '1', label: 'T2 CA · MATH', date: '2026-05-12', type: 'exam', details: '', announcementId: null },
-  { id: '2', label: 'T2 CA · SCI',  date: '2026-05-13', type: 'exam', details: '', announcementId: null },
-  { id: '3', label: 'T2 CA · EL',   date: '2026-05-15', type: 'exam', details: '', announcementId: null },
-  { id: '4', label: 'T2 CA · HUM',  date: '2026-05-19', type: 'exam', details: '', announcementId: null },
-  { id: '5', label: 'T2 CA · CL',   date: '2026-05-20', type: 'exam', details: '', announcementId: null },
-]
+let EXAMS = FALLBACK.exams
 
 // Per-event notification preferences: { [eventId]: { amount: number, unit: 'minutes'|'hours'|'days' } }
 // amount = 0 or absent → no reminder
@@ -427,28 +533,21 @@ function decodeTheme(code) {
   } catch { return {} }
 }
 
-// ── Week auto-detection ────────────────────────────────────────
-function calcWeek(now = Date.now()) {
-  const days = Math.floor((now - localStartOfDay(TERM_START.date)) / 86_400_000)
-  const weeks = Math.floor((days + 1) / 7)
-  const startIsOdd = TERM_START.week === 'odd'
-  return ((weeks % 2 + 2) % 2 === 0) === startIsOdd ? 'odd' : 'even'
-}
-
-function calcTermWeek(now = Date.now()) {
-  const msPerWeek = 7 * 24 * 60 * 60 * 1000
-  for (let i = TERMS_2026.length - 1; i >= 0; i--) {
-    const start = localStartOfDay(TERMS_2026[i].start) - 86_400_000
-    if (now >= start) {
-      const w = Math.floor((now - start) / msPerWeek) + 1
-      return w <= 10 ? { term: TERMS_2026[i].term, week: w } : null
+// ── Week auto-detection and date-specific schedules ─────────────
+function scheduleFor(wk, di, date = dateForRow(wk, di)) {
+  if (!demoMode) {
+    const holiday = holidayForDate(date)
+    if (holiday) return [{ label: holiday.label, span: 30, style: 'holiday' }]
+    const custom = OVERRIDES.find(o => o.date === localDateStr(date))
+    if (custom) {
+      // An empty custom day carries a programme name but no confirmed lesson times.
+      if (custom.blocks.every(b => b.style === 'empty')) {
+        return [{ label: custom.label, span: 30, style: 'cm', untimed: true }]
+      }
+      return custom.blocks
     }
   }
-  return null
-}
-
-function weekForDate(d) {
-  return calcWeek(d.getTime())
+  return TIMETABLE[wk][di]
 }
 
 function firstRealBlock(schedule) {
@@ -513,8 +612,9 @@ function updateBringBar() {
   if (!bar || !subj) return
   const dow = getEffectiveDow()
   if (dow < 1 || dow > 5) { bar.style.display = 'none'; return }
-  const day  = TIMETABLE[week][dow - 1]
-  const uniq = [...new Set(day.filter(b => b.style !== 'empty' && b.style !== 'brk').map(b => ABBREV[b.style]))]
+  const day = scheduleFor(week, dow - 1)
+  if (!demoMode && !calcTermWeek()) { bar.style.display = 'none'; return }
+  const uniq = [...new Set(day.filter(b => b.style !== 'empty' && b.style !== 'brk').map(b => b.label))]
   subj.textContent = uniq.join(' · ')
   bar.style.display = barPrefs.bring ? 'flex' : 'none'
 }
@@ -529,15 +629,17 @@ function updateOnlineStatus() {
 function buildStats() {
   const grid = document.getElementById('statsGrid')
   if (!grid) return
-  const counts = {}
-  TIMETABLE[week].forEach(day => {
-    day.forEach(b => {
-      if (b.style !== 'empty' && b.style !== 'brk') counts[b.style] = (counts[b.style] || 0) + 1
-    })
+  const counts = new Map()
+  TIMETABLE[week].forEach((_, di) => {
+    for (const b of scheduleFor(week, di)) {
+      if (['empty', 'brk', 'holiday'].includes(b.style) || b.untimed) continue
+      const count = counts.get(b.label)?.count ?? 0
+      counts.set(b.label, { style: b.style, count: count + 1 })
+    }
   })
-  grid.innerHTML = Object.entries(counts)
-    .sort((a, b) => b[1] - a[1])
-    .map(([k, n]) => `<span class="stats-chip" style="border-color:var(--c-${k});color:var(--c-${k})">${ABBREV[k]} ×${n}</span>`)
+  grid.innerHTML = [...counts]
+    .sort(([, a], [, b]) => b.count - a.count)
+    .map(([label, { style, count }]) => `<span class="stats-chip" style="border-color:var(--c-${esc(style)});color:var(--c-${esc(style)})">${esc(label)} ×${count}</span>`)
     .join('')
 }
 
@@ -553,7 +655,8 @@ function openNoteModal(cellId) {
   const noteKey = 'note-' + cellId.slice(2)   // 'c-odd-0-2' → 'note-odd-0-2'
   currentNoteKey = noteKey
   const cell     = document.getElementById(cellId)
-  const subjText = cell?.querySelector('.subj')?.textContent || 'CELL'
+  const subjText = cell.dataset.label
+  document.getElementById('lessonInfo').textContent = cell.title
   document.getElementById('noteModalTitle').textContent = subjText + ' · NOTE'
   const n = parseNote(localStorage.getItem(noteKey)) || {}
   document.getElementById('noteInput').value = n.text || ''
@@ -621,26 +724,10 @@ function initJournal() {
 }
 
 // ── Overrides ──────────────────────────────────────────────────
-let OVERRIDES = []
-
-
-// Calendar date represented by a given (wk, dayIdx) row,
-// computed relative to today. If wk !== calcWeek(), jumps to next week.
-// Sunday already belongs to the coming week, so its Monday is tomorrow.
-function dateForRow(wk, di) {
-  const today  = new Date(); today.setHours(0, 0, 0, 0)
-  const dow    = today.getDay()
-  const monday = new Date(today)
-  if (dow === 0) monday.setDate(today.getDate() + 1)
-  else monday.setDate(today.getDate() - (dow - 1))
-  if (calcWeek(today.getTime()) !== wk) monday.setDate(monday.getDate() + 7)
-  const d = new Date(monday)
-  d.setDate(monday.getDate() + di)
-  return d
-}
+let OVERRIDES = FALLBACK.overrides
 
 // ── Announcements ──────────────────────────────────────────────
-let ANNCS = []
+let ANNCS = FALLBACK.announcements
 
 function loadAnncsSeen() { return new Set(JSON.parse(localStorage.getItem('anncs-seen') || '[]')) }
 function markAnncsSeen(ids) {
@@ -830,8 +917,9 @@ function scheduleEventNotifs() {
 }
 
 // ── Bottom panel layout ────────────────────────────────────────
-let bottomLayout = localStorage.getItem('bottom-layout') || 'split'
-let activeBottomPane = 'journal'
+const smallScreen = window.matchMedia('(max-width: 640px)').matches
+let bottomLayout = localStorage.getItem('bottom-layout') || (smallScreen ? 'single' : 'split')
+let activeBottomPane = smallScreen ? 'anncs' : 'journal'
 
 function setBottomLayout(mode) {
   bottomLayout = mode
@@ -954,7 +1042,7 @@ function loadFromHash() {
 function fmtMins(m) {
   const h   = Math.floor(m / 60)
   const min = m % 60
-  return `${h}:${String(min).padStart(2, '0')}`
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`
 }
 
 // ── Table builder ──────────────────────────────────────────────
@@ -969,15 +1057,8 @@ function buildTable(wk) {
 
   html += '</tr></thead><tbody>'
 
-  TIMETABLE[wk].forEach((blocks, di) => {
-    const rowDate = dateForRow(wk, di)
-    const ov      = OVERRIDES.find(o => o.date === localDateStr(rowDate))
-    if (ov) {
-      blocks = ov.type === 'holiday'
-        ? [{ label: `HOLIDAY · ${ov.label}`, span: 30, style: 'holiday' }]
-        : ov.blocks
-    }
-
+  TIMETABLE[wk].forEach((_, di) => {
+    const blocks = scheduleFor(wk, di)
     const isToday = (di + 1) === getEffectiveDow()
     html += `<tr${isToday ? ' class="today-row"' : ''}>`
     html += `<td class="td-day" title="Tap to mark absent">${DAY_LABELS[di]}</td>`
@@ -985,19 +1066,27 @@ function buildTable(wk) {
     let rem = N_COLS
     blocks.forEach((b, bi) => {
       if (rem <= 0) return
-      const sp     = Math.min(b.span, rem)
+      const start = ALL_MINS[N_COLS - rem]
+      const sp = Math.min(b.span, rem)
       rem -= sp
-      const inner  = ABBREV[b.style] ?? ''
-      const isReal = b.style !== 'empty' && b.style !== 'brk'
-      const durMins = b.span * 20
-      const durStr  = isReal
-        ? (durMins >= 60
-            ? `${Math.floor(durMins / 60)} HR${durMins % 60 ? ' ' + durMins % 60 + ' MIN' : ''}`
-            : `${durMins} MIN`)
-        : ''
-      const noteKey   = `note-${wk}-${di}-${bi}`
-      const noteClass = noteClasses(noteKey)
-      html += `<td colspan="${sp}"><div class="cell ${b.style}${noteClass}" id="c-${wk}-${di}-${bi}"><span class="subj">${inner}</span>${durStr ? `<span class="dur">${durStr}</span>` : ''}${isReal ? '<div class="period-bar"></div>' : ''}</div></td>`
+      const banner = b.untimed || b.style === 'holiday'
+      const isReal = !banner && b.style !== 'empty' && b.style !== 'brk'
+      const range = `${fmtMins(start)}–${fmtMins(start + b.span * 20)}`
+      const info = banner ? b.label : [range, b.teacher, b.topOnly && 'Top group only'].filter(Boolean).join(' · ')
+      const label = b.style === 'empty' ? '' : b.label
+      const inner = sp === 1 && label.length > 8 ? ABBREV[b.style] ?? label : label
+      let detail = ''
+      if (isReal && !b.topOnly && sp > 1) {
+        detail = b.teacher && b.teacher.length <= sp * 8
+          ? `<span class="teacher">${esc(b.teacher)}</span>`
+          : `<span class="dur">${b.span % 3 ? b.span * 20 + ' MIN' : b.span / 3 + ' HR'}</span>`
+      }
+      const noteClass = noteClasses(`note-${wk}-${di}-${bi}`)
+      const classes = [b.style, b.topOnly && 'top-only', banner && 'day-banner'].filter(Boolean).join(' ')
+      html += `<td colspan="${sp}"><div class="cell ${esc(classes)}${noteClass}" id="c-${wk}-${di}-${bi}" title="${esc(info)}" data-label="${esc(label)}">
+        <span class="subj">${esc(inner)}</span>${detail}
+        ${isReal ? '<div class="period-bar"></div>' : ''}
+      </div></td>`
     })
 
     html += '</tr>'
@@ -1085,15 +1174,15 @@ function tick() {
   const nextTime     = document.getElementById('nextTime')
   const glanceBar    = document.getElementById('glanceBar')
 
-  const weekday = getEffectiveDow() >= 1 && getEffectiveDow() <= 5
-  const inHours = nm >= ALL_MINS[0] && nm <= END_MIN
+  const weekday = getEffectiveDow() >= 1 && getEffectiveDow() <= 5 && (demoMode || calcTermWeek())
+  const inHours = nm >= ALL_MINS[0] && nm < END_MIN
 
   document.querySelectorAll('.cell.now').forEach(c => c.classList.remove('now'))
   document.querySelectorAll('.period-bar').forEach(b => { b.style.width = '0' })
 
   const upcomingBar = document.getElementById('upcomingBar')
 
-  const todayHol = !demoMode ? isHoliday(new Date()) : null
+  const todayHol = !demoMode ? holidayForDate(new Date()) : null
 
   if (!weekday || !inHours || todayHol) {
     tl.style.display     = 'none'
@@ -1103,11 +1192,11 @@ function tick() {
 
     if (upcomingBar) {
       const dow = getEffectiveDow()
-      const isBeforeSchool = !todayHol && dow >= 1 && dow <= 5 && nm < ALL_MINS[0]
+      const isBeforeSchool = !todayHol && weekday && nm < ALL_MINS[0]
 
       if (todayHol) {
         const nextDay  = getNextSchoolDay()
-        const endDate  = new Date(todayHol.end)
+        const endDate  = new Date(localStartOfDay(todayHol.end))
         endDate.setDate(endDate.getDate() + 1) // day after last holiday day = first back
         const daysLeft = Math.max(0, Math.ceil((endDate - Date.now()) / 86_400_000))
         document.getElementById('upcomingLabel').textContent = todayHol.label
@@ -1117,33 +1206,32 @@ function tick() {
         detail.textContent = daysLeft === 1 ? 'LAST DAY' : `${daysLeft} DAYS LEFT`
         detail.classList.remove('has-sw')
       } else if (isBeforeSchool) {
-        const sched  = TIMETABLE[week][dow - 1]
+        const sched  = scheduleFor(week, dow - 1)
         const first  = firstRealBlock(sched)
         const minsTo = first ? first.startMin - nm : null
         const hasSW  = sched.some(b => b.style === 'sw')
         const detail = document.getElementById('upcomingDetail')
         document.getElementById('upcomingLabel').textContent = 'TODAY'
         document.getElementById('upcomingDay').textContent   = DAY_LABELS[dow - 1].toUpperCase() + ' · ' + week.toUpperCase()
-        detail.textContent = first
+        detail.textContent = first?.block.untimed ? first.block.label : first
           ? first.block.label + ' · ' + fmtMins(first.startMin) + ' · in ' + minsTo + ' MIN' + (hasSW ? ' · ⚡ S&W' : '')
           : ''
         detail.classList.toggle('has-sw', hasSW)
       } else {
         const d = getNextSchoolDay()
-        if (d) {
-          const nextDow  = d.getDay()
-          const nextWk   = weekForDate(d)
-          const sched    = TIMETABLE[nextWk][nextDow - 1]
-          const hasSW    = sched.some(b => b.style === 'sw')
-          const subjList = [...new Set(
-            sched.filter(b => b.style !== 'empty' && b.style !== 'brk').map(b => ABBREV[b.style])
-          )]
-          const detail = document.getElementById('upcomingDetail')
-          document.getElementById('upcomingLabel').textContent = 'NEXT'
-          document.getElementById('upcomingDay').textContent   = DAY_LABELS[nextDow - 1].toUpperCase() + ' · ' + nextWk.toUpperCase()
-          detail.textContent = subjList.join(' · ') + (hasSW ? ' · ⚡ S&W' : '')
-          detail.classList.toggle('has-sw', hasSW)
-        }
+        if (!d) { upcomingBar.style.display = 'none'; return }
+        const nextDow  = d.getDay()
+        const nextWk   = weekForDate(d)
+        const sched    = scheduleFor(nextWk, nextDow - 1, d)
+        const hasSW    = sched.some(b => b.style === 'sw')
+        const subjList = [...new Set(
+          sched.filter(b => b.style !== 'empty' && b.style !== 'brk').map(b => b.label)
+        )]
+        const detail = document.getElementById('upcomingDetail')
+        document.getElementById('upcomingLabel').textContent = 'NEXT'
+        document.getElementById('upcomingDay').textContent   = DAY_LABELS[nextDow - 1].toUpperCase() + ' · ' + nextWk.toUpperCase()
+        detail.textContent = subjList.join(' · ') + (hasSW ? ' · ⚡ S&W' : '')
+        detail.classList.toggle('has-sw', hasSW)
       }
       upcomingBar.style.display = barPrefs.upcoming ? 'flex' : 'none'
     }
@@ -1160,7 +1248,7 @@ function tick() {
   }
 
   const di  = getEffectiveDow() - 1
-  const day = TIMETABLE[week]?.[di]
+  const day = scheduleFor(week, di)
 
   if (day && nowP >= 0) {
     let pIdx        = 0
@@ -1190,7 +1278,7 @@ function tick() {
     const isRealClass = activeBlock &&
       activeBlock.b.style !== 'empty' &&
       activeBlock.b.style !== 'brk' &&
-      activeBlock.b.label !== '—'
+      activeBlock.b.label !== '—' && !activeBlock.b.untimed && activeBlock.b.style !== 'holiday'
 
     let blockEndMin = null
     let minsLeft    = null
@@ -1270,9 +1358,9 @@ function tick() {
 }
 
 function positionTimeLine(nm = getEffectiveMins()) {
-  const weekday = getEffectiveDow() >= 1 && getEffectiveDow() <= 5
-  const inHours = nm >= ALL_MINS[0] && nm <= END_MIN
-  const todayHol = !demoMode ? isHoliday(new Date()) : null
+  const weekday = getEffectiveDow() >= 1 && getEffectiveDow() <= 5 && (demoMode || calcTermWeek())
+  const inHours = nm >= ALL_MINS[0] && nm < END_MIN
+  const todayHol = !demoMode ? holidayForDate(new Date()) : null
   if (!weekday || !inHours || todayHol) {
     tl.style.display = 'none'
     return
@@ -1555,7 +1643,9 @@ function scheduleClassNotifs() {
   const dow = todayDow
   if (dow < 1 || dow > 5) return
   const nm    = nowMins()
-  const sched = TIMETABLE[week][dow - 1]
+  if (!calcTermWeek() || holidayForDate(new Date())) return
+  const sched = scheduleFor(calcWeek(), dow - 1)
+  if (sched[0]?.untimed) return
   let min = ALL_MINS[0]
   for (const b of sched) {
     if (b.style !== 'empty' && b.style !== 'brk') {
@@ -1566,7 +1656,7 @@ function scheduleClassNotifs() {
         const startStr = fmtMins(min)
         classNotifTimeouts.push(setTimeout(() => {
           new Notification(`${label} in 5 min`, {
-            body: `S2-05 · starts at ${startStr}`,
+            body: `S3-03 · starts at ${startStr}`,
             icon: './icon.svg',
             tag:  `class-${min}`
           })
@@ -1589,16 +1679,15 @@ function scheduleEveNotif() {
     ? (eveNotifMins - nm) * 60_000
     : (24 * 60 - nm + eveNotifMins) * 60_000
   eveNotifTimeout = setTimeout(() => {
-    const tomorrow = new Date()
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    while (tomorrow.getDay() === 0 || tomorrow.getDay() === 6) tomorrow.setDate(tomorrow.getDate() + 1)
+    const tomorrow = getNextSchoolDay()
+    if (!tomorrow) return
     const nextDow = tomorrow.getDay()
     const nextWk  = weekForDate(tomorrow)
-    const sched   = TIMETABLE[nextWk][nextDow - 1]
+    const sched   = scheduleFor(nextWk, nextDow - 1, tomorrow)
     const subjects = [...new Set(sched.filter(b => b.style !== 'empty' && b.style !== 'brk').map(b => b.label))]
     const hasSW   = sched.some(b => b.style === 'sw')
     const body    = subjects.join(' · ') + (hasSW ? '\n⚡ S&W — bring PE kit!' : '')
-    new Notification(`Tomorrow: ${DAY_LABELS[nextDow - 1].toUpperCase()} · ${nextWk.toUpperCase()}`, {
+    new Notification(`Next school day: ${DAY_LABELS[nextDow - 1].toUpperCase()} · ${nextWk.toUpperCase()}`, {
       body, icon: './icon.svg', tag: 'eve-reminder'
     })
     scheduleEveNotif()
@@ -1716,24 +1805,21 @@ setTimeout(async () => {
     ANNCS = remoteAnncs
     renderAnncs()
 
-    const remoteOverrides = Array.isArray(remote.overrides) ? remote.overrides : []
-    const overridesChanged = JSON.stringify(remoteOverrides) !== JSON.stringify(OVERRIDES)
-    OVERRIDES = remoteOverrides
+    OVERRIDES = Array.isArray(remote.overrides) ? remote.overrides : []
 
     installCustomStyles(remote.customSubjects ?? [])
 
     if (typeof remote.extendedHours === 'boolean') {
-      const isExtended = N_COLS > 21
+      const isExtended = N_COLS === 30
       if (remote.extendedHours !== isExtended) setExtendedHours(remote.extendedHours)
     }
 
-    if (overridesChanged) rebuild()
-
-    if (remote.updatedAt === lastUpdatedAt) return
+    if (lastUpdatedAt !== undefined && remote.updatedAt === lastUpdatedAt) return
     lastUpdatedAt = remote.updatedAt ?? null
     if (remote.timetable) TIMETABLE = remote.timetable
     if (Array.isArray(remote.exams)) EXAMS = remote.exams
     rebuild()
+    scheduleClassNotifs()
     checkExams()
     renderEvents()
     scheduleEventNotifs()
@@ -1908,7 +1994,7 @@ wrap.addEventListener('scroll', () => {
   })
 }, { passive: true })
 
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').then(reg => {
         reg.addEventListener('updatefound', () => {
           const w = reg.installing

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <title>S2-05 Admin</title>
+  <title>S3-03 Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
   <!-- ── Login ──────────────────────────────────────────────── -->
   <div id="loginSection" class="hidden">
     <div class="login-card">
-      <span class="login-title">S2-05 ADMIN<span class="cursor">█</span></span>
+      <span class="login-title">S3-03 ADMIN<span class="cursor">█</span></span>
       <span class="login-sub">TIMETABLE MANAGEMENT</span>
       <form id="loginForm" autocomplete="on">
         <input class="login-field" id="loginUser" type="text"
@@ -31,7 +31,7 @@
   <!-- ── Dashboard ──────────────────────────────────────────── -->
   <div id="dashboard" class="hidden">
     <header class="admin-topbar">
-      <span class="admin-title">S2-05 ADMIN<span class="cursor">█</span></span>
+      <span class="admin-title">S3-03 ADMIN<span class="cursor">█</span></span>
       <span class="admin-user-chip" id="adminUser"></span>
       <button class="btn danger small" id="logoutBtn">LOGOUT</button>
     </header>
@@ -55,8 +55,8 @@
         <div class="hours-toggle">
           <span class="hours-label">SCHOOL DAY ENDS</span>
           <div class="week-toggle">
-            <button class="week-btn active" id="hoursShort">3 PM</button>
-            <button class="week-btn"        id="hoursExtended">5 PM</button>
+            <button class="week-btn active" title="07:40–15:00" id="hoursShort">3 PM</button>
+            <button class="week-btn"        title="07:40–17:40" id="hoursExtended">5:40 PM</button>
           </div>
         </div>
       </div>

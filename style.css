@@ -97,7 +97,7 @@ body {
 .today-pill {
   font-family: 'Space Mono', monospace;
   font-size: 0.7rem;
-  color: rgba(255,255,255,0.2);
+  color: #999;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   line-height: 1;
@@ -106,7 +106,7 @@ body {
 .term-pill {
   font-family: 'Space Mono', monospace;
   font-size: 0.7rem;
-  color: rgba(255,59,59,0.55);
+  color: #ff7575;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   border: 1px solid rgba(255,59,59,0.2);
@@ -145,7 +145,7 @@ body {
   padding: 4px 18px;
   background: none;
   border: none;
-  color: rgba(255,255,255,0.25);
+  color: #999;
   cursor: pointer;
   transition: color .25s;
   position: relative;
@@ -182,7 +182,7 @@ body {
 .now-label {
   font-family: 'Space Mono', monospace;
   font-size: 0.75rem;
-  color: rgba(255,255,255,0.2);
+  color: #999;
   letter-spacing: 0.12em;
   flex-shrink: 0;
 }
@@ -211,7 +211,7 @@ body {
   border-collapse: separate;
   border-spacing: 3px;
   table-layout: fixed;
-  min-width: 900px;
+  min-width: 1230px;
   width: 100%;
 }
 
@@ -227,9 +227,9 @@ body {
 
 .th-time {
   font-family: 'Space Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: 400;
-  color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.64);
   padding: 6px 2px;
   text-align: center;
   background: rgba(255,255,255,0.03);
@@ -248,7 +248,7 @@ td {
 .td-day {
   font-family: 'VT323', monospace;
   font-size: 1.35rem;
-  color: rgba(200,200,200,0.4);
+  color: #999;
   text-align: center;
   vertical-align: middle;
   padding: 3px;
@@ -266,7 +266,9 @@ tr.today-row .td-day {
 }
 
 .cell {
-  height: 58px;
+  height: 60px;
+  flex-direction: column;
+  gap: 3px;
   border-radius: 5px;
   display: flex;
   align-items: center;
@@ -281,17 +283,28 @@ tr.today-row .td-day {
 }
 
 .cell .subj {
-  font-family: 'VT323', monospace;
-  font-size: clamp(1rem, 1.4vw, 1.15rem);
-  letter-spacing: 0.07em;
+  font-family: 'VT323', 'Arial Narrow', sans-serif;
+  font-size: 1.05rem;
   line-height: 1;
-  text-transform: uppercase;
   color: rgba(180,180,180,0.7);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   max-width: 100%;
+  text-wrap: balance;
 }
+
+td[colspan="1"] .cell { padding-inline: 0; border-left-width: 2px; }
+td[colspan="1"] .subj { font-size: 0.76rem; letter-spacing: -0.02em; }
+td[colspan="2"] .subj { font-size: 0.91rem; }
+.cell.top-only { height: 30px; }
+td:has(.top-only) { vertical-align: top; }
+.cell.day-banner { overflow: clip; align-items: flex-start; padding-left: 10px; }
+.day-banner .subj { position: sticky; left: 60px; max-width: min(80vw, 700px); }
+.cell .teacher, .cell .dur {
+  font: 0.69rem/1.2 system-ui, sans-serif;
+  color: #bababa;
+}
+.cell .dur { color: #929292; font-size: 0.625rem; }
+#lessonInfo { font-size: 0.8rem; margin-bottom: 12px; line-height: 1.5; }
+body.compact .teacher, body.compact .dur { display: none; }
 
 /* ── Subject colours ────────────────────────────────────────── */
 .cell.el   { border-left-color: var(--c-el);   background: rgba(79,  195, 247, 0.11); }
@@ -334,7 +347,7 @@ tr.today-row .td-day {
   border-left: none;
   background: rgba(255,255,255,0.015);
 }
-.cell.brk .subj { color: rgba(255,255,255,0.15); font-size: 0.9rem; }
+.cell.brk .subj { color: rgba(255,255,255,0.55); font-size: 0.9rem; }
 
 .cell.empty {
   border-left: none;
@@ -412,7 +425,7 @@ tr.today-row td .cell:not(.empty) {
   text-align: center;
   font-family: 'Space Mono', monospace;
   font-size: 0.65rem;
-  color: rgba(255,255,255,0.07);
+  color: #999;
   padding: 10px;
   flex-shrink: 0;
   letter-spacing: 0.18em;
@@ -434,7 +447,7 @@ tr.today-row td .cell:not(.empty) {
   background: rgba(255,255,255,0.03);
   border: 1px solid rgba(255,255,255,0.08);
   border-radius: 999px;
-  color: rgba(255,255,255,0.3);
+  color: #999;
   cursor: pointer;
   transition: color .2s, border-color .2s;
   flex-shrink: 0;
@@ -449,7 +462,7 @@ tr.today-row td .cell:not(.empty) {
 .now-countdown {
   font-family: 'Space Mono', monospace;
   font-size: 0.7rem;
-  color: rgba(255,255,255,0.2);
+  color: #999;
   letter-spacing: 0.08em;
   flex-shrink: 0;
   margin-left: auto;
@@ -467,7 +480,7 @@ tr.today-row td .cell:not(.empty) {
 .upcoming-label {
   font-family: 'Space Mono', monospace;
   font-size: 0.75rem;
-  color: rgba(255,255,255,0.15);
+  color: #999;
   letter-spacing: 0.12em;
   flex-shrink: 0;
 }
@@ -483,7 +496,7 @@ tr.today-row td .cell:not(.empty) {
 .upcoming-detail {
   font-family: 'Space Mono', monospace;
   font-size: 0.7rem;
-  color: rgba(255,255,255,0.2);
+  color: #999;
   letter-spacing: 0.05em;
   margin-left: auto;
   text-align: right;
@@ -519,7 +532,7 @@ tr.today-row td .cell:not(.empty) {
 .next-time {
   font-family: 'Space Mono', monospace;
   font-size: 0.7rem;
-  color: rgba(255,255,255,0.2);
+  color: #999;
   letter-spacing: 0.06em;
   margin-left: auto;
 }
@@ -820,7 +833,8 @@ tr.today-row td .cell:not(.empty) {
 /* ── Compact mode ────────────────────────────────────────────── */
 body.compact td      { height: 40px; }
 body.compact .cell   { height: 34px; }
-body.compact .cell .subj { font-size: 0.95rem; }
+body.compact .cell .subj { font-size: 0.8rem; }
+body.compact .top-only { height: 17px; }
 
 /* ── Notification settings ───────────────────────────────────── */
 .notif-row {
@@ -845,20 +859,9 @@ body.compact .cell .subj { font-size: 0.95rem; }
 .now-ends {
   font-family: 'Space Mono', monospace;
   font-size: 0.65rem;
-  color: rgba(255,255,255,0.1);
+  color: #999;
   letter-spacing: 0.06em;
   flex-shrink: 0;
-}
-
-/* ── B4: Duration label in cells ─────────────────────────────── */
-.cell .dur {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.65rem;
-  color: rgba(255,255,255,0.15);
-  letter-spacing: 0.03em;
-  display: block;
-  margin-top: 1px;
-  line-height: 1;
 }
 
 /* ── B7: Note dot ────────────────────────────────────────────── */
@@ -969,7 +972,7 @@ body.compact .cell .subj { font-size: 0.95rem; }
 .bring-label {
   font-family: 'Space Mono', monospace;
   font-size: 0.7rem;
-  color: rgba(255,255,255,0.1);
+  color: #999;
   letter-spacing: 0.15em;
   flex-shrink: 0;
 }
@@ -977,7 +980,7 @@ body.compact .cell .subj { font-size: 0.95rem; }
   font-family: 'VT323', monospace;
   font-size: 1.2rem;
   letter-spacing: 0.08em;
-  color: rgba(255,255,255,0.28);
+  color: #999;
   text-transform: uppercase;
 }
 
@@ -1190,7 +1193,7 @@ tr.day-absent td .cell:not(.empty) {
   border-top: 1px solid rgba(255,255,255,0.08);
   display: flex;
   flex-direction: column;
-  height: 260px;
+  height: clamp(125px, 100dvh - 660px, 260px);
   min-height: 100px;
   max-height: 70vh;
   flex-shrink: 0;
@@ -1549,4 +1552,22 @@ body.focus-mode .tt-table tbody tr:not(.today-row):hover { opacity: 0.45; }
   color: rgba(255,255,255,0.25);
   margin: 0 0 8px;
   letter-spacing: 0.03em;
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 8px 12px; gap: 4px; }
+  .topbar-left, .topbar-right { justify-content: space-between; width: 100%; }
+  .topbar-left { gap: 4px; }
+  .today-pill, .term-pill { font-size: 0.65rem; }
+  .table-wrap { padding: 4px 6px 8px; }
+  .bottom-panel { height: clamp(110px, 100dvh - 682px, 210px); }
+  .cell.hbl { overflow: clip; align-items: flex-start; padding-left: 12px; }
+  .cell.hbl > span { position: sticky; left: 62px; }
+  .upcoming-day { font-size: 1.15rem; flex-shrink: 0; }
+  .bring-subjects { font-size: 0.95rem; letter-spacing: 0.02em; }
+  .now-subject, .next-subject { font-size: 1.1rem; letter-spacing: 0.04em; }
+  .bottom-panel-toolbar { gap: 4px; padding-inline: 6px; }
+  .bottom-panel-toolbar .tog-btn { padding: 4px 6px; font-size: 0.95rem; letter-spacing: 0; }
+  .resize-grip { width: 12px; }
+  .bottom-pane { padding: 6px 10px; }
 }

@@ -55,6 +55,33 @@ export function validateData(body) {
   const globalCustomKeys = new Set(rawCustomSubjects.map(s => s.key))
   const allValidStyles = key => BUILT_IN_STYLES.has(key) || globalCustomKeys.has(key)
 
+  function validateDay(day, path) {
+    if (!Array.isArray(day)) {
+      errors.push(`${path} must be an array`)
+      return
+    }
+    let total = 0
+    day.forEach((block, i) => {
+      const p = `${path}[${i}]`
+      if (!block || typeof block !== 'object') {
+        errors.push(`${p} must be a block`)
+        return
+      }
+      if (typeof block.label !== 'string' || !block.label.trim()) errors.push(`${p}.label required`)
+      if (!allValidStyles(block.style)) errors.push(`${p}.style "${block.style}" is unknown`)
+      if (block.teacher !== undefined && typeof block.teacher !== 'string') errors.push(`${p}.teacher must be a string`)
+      if (block.topOnly !== undefined && typeof block.topOnly !== 'boolean') errors.push(`${p}.topOnly must be boolean`)
+      if (!Number.isInteger(block.span) || block.span < 1 || block.span > SPAN_TOTAL) {
+        errors.push(`${p}.span must be an integer 1–${SPAN_TOTAL}`)
+      } else {
+        total += block.span
+      }
+    })
+    if (total !== SPAN_TOTAL) {
+      errors.push(`${path} spans total ${total} — must be exactly ${SPAN_TOTAL} (07:40–17:40, 20 minutes each)`)
+    }
+  }
+
   // Validate timetable
   if (!timetable || typeof timetable !== 'object') {
     errors.push('Missing timetable object')
@@ -67,32 +94,7 @@ export function validateData(body) {
       continue
     }
 
-    timetable[week].forEach((day, di) => {
-      if (!Array.isArray(day)) {
-        errors.push(`timetable.${week}[${di}] must be an array`)
-        return
-      }
-
-      let total = 0
-      day.forEach((block, bi) => {
-        if (typeof block.label !== 'string' || !block.label) {
-          errors.push(`timetable.${week}[${di}][${bi}].label must be a string`)
-        }
-        if (!allValidStyles(block.style)) {
-          errors.push(`timetable.${week}[${di}][${bi}].style "${block.style}" is unknown`)
-        }
-        if (!Number.isInteger(block.span) || block.span < 1 || block.span > 30) {
-          errors.push(`timetable.${week}[${di}][${bi}].span must be an integer 1–30`)
-        }
-        total += block.span || 0
-      })
-
-      if (total !== SPAN_TOTAL) {
-        errors.push(
-          `timetable.${week} day ${di + 1} spans total ${total} — must be exactly ${SPAN_TOTAL}`
-        )
-      }
-    })
+    timetable[week].forEach((day, di) => validateDay(day, `timetable.${week}[${di}]`))
   }
 
   const VALID_EVENT_TYPES = new Set(['exam', 'event', 'homework'])
@@ -175,19 +177,7 @@ export function validateData(body) {
           errors.push(`overrides[${i}].type must be holiday or custom`)
         if (typeof o.label !== 'string' || !o.label.trim())
           errors.push(`overrides[${i}].label required`)
-        if (o.type === 'custom') {
-          if (!Array.isArray(o.blocks)) {
-            errors.push(`overrides[${i}].blocks required for custom type`)
-          } else {
-            const sum = o.blocks.reduce((s, b) => s + (b.span || 0), 0)
-            if (sum !== SPAN_TOTAL)
-              errors.push(`overrides[${i}].blocks must sum to ${SPAN_TOTAL} (got ${sum})`)
-            o.blocks.forEach((b, bi) => {
-              if (!allValidStyles(b.style))
-                errors.push(`overrides[${i}].blocks[${bi}].style "${b.style}" is unknown`)
-            })
-          }
-        }
+        if (o.type === 'custom') validateDay(o.blocks, `overrides[${i}].blocks`)
       })
     }
   }

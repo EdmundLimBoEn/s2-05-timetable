@@ -1,8 +1,8 @@
-// S2-05 Admin Dashboard
+// S3-03 Admin Dashboard
 
 const BUILTIN_SUBJECT_DISPLAY = {
   el:    'English (EL)',
-  math:  'Mathematics',
+  math:  'INT MATH',
   sci:   'Science',
   hum:   'Humanities',
   mt:    'Chinese (CL)',
@@ -21,7 +21,7 @@ const BUILTIN_SUBJECT_DISPLAY = {
 let SUBJECT_DISPLAY = { ...BUILTIN_SUBJECT_DISPLAY }
 
 const BUILTIN_DEFAULT_LABELS = {
-  el: 'EL', math: 'MATH', sci: 'SCI', hum: 'Humanities',
+  el: 'EL', math: 'INT MATH', sci: 'SCI', hum: 'Humanities',
   mt: 'Chinese', sw: 'S&W', cce: 'CCE / Assembly', hsl: 'HSL',
   hbl: 'HBL', cm: 'CM(CT)', admt: 'ADMT', ict: 'ICT',
   brk: 'BREAK', empty: '—'
@@ -153,6 +153,8 @@ function renderDayRows(di, container) {
       sel.appendChild(opt)
     })
     sel.addEventListener('change', () => {
+      delete block.teacher
+      delete block.topOnly
       block.style = sel.value
       block.label = DEFAULT_LABELS[sel.value] || sel.value
       validateAll()
@@ -649,7 +651,12 @@ function renderOverrides() {
             if (key === b.style) opt.selected = true
             sel.appendChild(opt)
           })
-          sel.addEventListener('change', () => { b.style = sel.value; b.label = DEFAULT_LABELS[sel.value] || sel.value })
+          sel.addEventListener('change', () => {
+            delete b.teacher
+            delete b.topOnly
+            b.style = sel.value
+            b.label = DEFAULT_LABELS[sel.value] || sel.value
+          })
 
           const spanWrap = document.createElement('div')
           spanWrap.className = 'span-wrap'
@@ -742,7 +749,7 @@ async function saveExtendedHours(value) {
     })
     applySaveResult(result)
     showSaveBar('saved')
-    showToast(value ? 'Extended to 5 PM ✓' : 'Ends at 3 PM ✓', 'success')
+    showToast(value ? 'Extended to 5:40 PM ✓' : 'Ends at 3 PM ✓', 'success')
   } catch (err) {
     showSaveBar('error')
     showToast('Save failed: ' + err.message, 'error')
@@ -755,7 +762,7 @@ function rebuildSubjectMaps() {
   DEFAULT_LABELS  = { ...BUILTIN_DEFAULT_LABELS }
   for (const s of (editingData.customSubjects ?? [])) {
     SUBJECT_DISPLAY[s.key] = `${s.label} (${s.abbrev})`
-    DEFAULT_LABELS[s.key]  = s.abbrev
+    DEFAULT_LABELS[s.key]  = s.label
   }
 }
 
